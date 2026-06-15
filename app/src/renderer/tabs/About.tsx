@@ -8,7 +8,7 @@ import { Section } from "../components/ui/Section";
 import { TabHeader } from "../components/ui/TabHeader";
 import { TabPage } from "../components/ui/TabPage";
 
-const GITHUB_REPO = "https://github.com/lucasfevi/tbh-companion";
+const GITHUB_REPO = "https://github.com/ianjos1993/tbh-companion";
 const GITHUB_RELEASES = `${GITHUB_REPO}/releases`;
 
 function githubReleaseUrl(version: string): string {

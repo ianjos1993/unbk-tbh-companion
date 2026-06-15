@@ -32,7 +32,7 @@
     },
     "publish": {
       "provider": "github",
-      "owner": "lucasfevi",
+      "owner": "ianjos1993",
       "repo": "tbh-companion"
     },
     "files": [
