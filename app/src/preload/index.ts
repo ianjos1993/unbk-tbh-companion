@@ -4,6 +4,8 @@ import type {
   AppDataClearTarget,
   AppDataPaths,
   AppConfig,
+  BestOffersState,
+  BestOffersProgress,
   BoxTimerState,
   ChestState,
   ClearAppDataResult,
@@ -179,6 +181,37 @@ const api: TbhApi = {
     const listener = (_e: unknown, status: UpdateStatus): void => cb(status);
     ipcRenderer.on(IPC.UPDATE_STATUS, listener);
     return () => ipcRenderer.removeListener(IPC.UPDATE_STATUS, listener);
+  },
+  onConfigUpdated(cb: (config: AppConfig) => void): () => void {
+    const listener = (_e: unknown, config: AppConfig): void => cb(config);
+    ipcRenderer.on(IPC.CONFIG_UPDATED, listener);
+    return () => ipcRenderer.removeListener(IPC.CONFIG_UPDATED, listener);
+  },
+  setRouteTimerEnabled(enabled: boolean): Promise<BoxTimerState> {
+    return ipcRenderer.invoke(IPC.SET_ROUTE_TIMER_ENABLED, enabled);
+  },
+  clearRouteTimer(): Promise<BoxTimerState> {
+    return ipcRenderer.invoke(IPC.CLEAR_ROUTE_TIMER);
+  },
+  resetSessionDrops(): Promise<BoxTimerState> {
+    return ipcRenderer.invoke(IPC.RESET_SESSION_DROPS);
+  },
+  setSessionDropsPaused(paused: boolean): Promise<BoxTimerState> {
+    return ipcRenderer.invoke(IPC.SET_SESSION_DROPS_PAUSED, paused);
+  },
+  getBestOffers(): Promise<BestOffersState> {
+    return ipcRenderer.invoke(IPC.GET_BEST_OFFERS);
+  },
+  refreshBestOffers(force?: boolean): Promise<BestOffersState> {
+    return ipcRenderer.invoke(IPC.REFRESH_BEST_OFFERS, force);
+  },
+  cancelBestOffers(): void {
+    ipcRenderer.send(IPC.CANCEL_BEST_OFFERS);
+  },
+  onBestOffersProgress(cb: (p: BestOffersProgress) => void): () => void {
+    const listener = (_e: unknown, p: BestOffersProgress): void => cb(p);
+    ipcRenderer.on(IPC.ON_BEST_OFFERS_PROGRESS, listener);
+    return () => ipcRenderer.removeListener(IPC.ON_BEST_OFFERS_PROGRESS, listener);
   },
 };
 

@@ -9,6 +9,8 @@ export const IPC = {
   PRICES_PROGRESS: "prices-progress",
   PRICE_STATUS: "price-status",
   UPDATE_STATUS: "update-status",
+  CONFIG_UPDATED: "config-updated",
+  ON_BEST_OFFERS_PROGRESS: "best-offers-progress",
 
   // Invoke (renderer → main)
   GET_STATS: "get-stats",
@@ -42,6 +44,12 @@ export const IPC = {
   UPDATE_CHECK: "update-check",
   UPDATE_DOWNLOAD: "update-download",
   UPDATE_QUIT_AND_INSTALL: "update-quit-and-install",
+  SET_ROUTE_TIMER_ENABLED: "set-route-timer-enabled",
+  CLEAR_ROUTE_TIMER: "clear-route-timer",
+  RESET_SESSION_DROPS: "reset-session-drops",
+  SET_SESSION_DROPS_PAUSED: "set-session-drops-paused",
+  GET_BEST_OFFERS: "get-best-offers",
+  REFRESH_BEST_OFFERS: "refresh-best-offers",
 
   // Send (renderer → main, no response)
   RESET: "reset",
@@ -52,6 +60,7 @@ export const IPC = {
   SHOW_MAIN: "show-main",
   CLOSE_OVERLAY: "close-overlay",
   PRICES_CANCEL: "prices-cancel",
+  CANCEL_BEST_OFFERS: "cancel-best-offers",
 } as const;
 
 export type IpcChannel = (typeof IPC)[keyof typeof IPC];
@@ -89,6 +98,12 @@ export const IPC_INVOKE_CHANNELS = [
   IPC.UPDATE_CHECK,
   IPC.UPDATE_DOWNLOAD,
   IPC.UPDATE_QUIT_AND_INSTALL,
+  IPC.SET_ROUTE_TIMER_ENABLED,
+  IPC.CLEAR_ROUTE_TIMER,
+  IPC.RESET_SESSION_DROPS,
+  IPC.SET_SESSION_DROPS_PAUSED,
+  IPC.GET_BEST_OFFERS,
+  IPC.REFRESH_BEST_OFFERS,
 ] as const;
 
 export const IPC_SEND_CHANNELS = [
@@ -100,6 +115,7 @@ export const IPC_SEND_CHANNELS = [
   IPC.SHOW_MAIN,
   IPC.CLOSE_OVERLAY,
   IPC.PRICES_CANCEL,
+  IPC.CANCEL_BEST_OFFERS,
 ] as const;
 
 export const IPC_PUSH_CHANNELS = [
@@ -111,4 +127,6 @@ export const IPC_PUSH_CHANNELS = [
   IPC.PRICES_PROGRESS,
   IPC.PRICE_STATUS,
   IPC.UPDATE_STATUS,
+  IPC.CONFIG_UPDATED,
+  IPC.ON_BEST_OFFERS_PROGRESS,
 ] as const;

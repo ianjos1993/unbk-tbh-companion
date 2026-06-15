@@ -1,5 +1,12 @@
 import { createContext, useContext } from "react";
-import type { Stats, ResolvedInventory, PriceStatus, PriceProgress } from "../../../shared/types";
+import type {
+  Stats,
+  ResolvedInventory,
+  PriceStatus,
+  PriceProgress,
+  AppConfig,
+} from "../../../shared/types";
+import type { Language } from "../../core/i18n";
 
 export interface TbhContextValue {
   stats: Stats | null;
@@ -10,6 +17,11 @@ export interface TbhContextValue {
   setPriceStatus: (status: PriceStatus | null) => void;
   clearPriceProgress: () => void;
   clearLastPriceRefreshMessage: () => void;
+  language: Language;
+  setLanguage: (lang: Language) => void;
+  theme: "classic" | "unbk";
+  setTheme: (theme: "classic" | "unbk") => void;
+  config: AppConfig | null;
 }
 
 export const TbhContext = createContext<TbhContextValue | null>(null);

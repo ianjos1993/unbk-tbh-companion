@@ -276,6 +276,7 @@ export interface AppConfig {
   es3Password: string;
   pollIntervalSeconds: number;
   rollingWindowMinutes: number;
+  trackCubeExp: boolean;
   startTopmost: boolean;
   logHistoryCsv: boolean;
   currency: string;
@@ -283,6 +284,11 @@ export interface AppConfig {
   notifyOnUpdateAvailable: boolean;
   notificationPrefs: NotificationPrefs;
   windowLayout?: WindowLayoutPrefs;
+  language: "en" | "pt-BR";
+  theme?: "classic" | "unbk";
+  boxTimerReadySound?: string;
+  boxTimerDropSound?: string;
+  boxTimerAudioDevice?: string;
 }
 
 /** Scoped targets for Settings → Data & cache clear actions. */
@@ -436,6 +442,10 @@ export interface BoxTimerRow {
   progress: number;
   status: "ready" | "cooldown";
   atIdealStage: boolean;
+  farmTimeSeconds: number;
+  clearCount: number;
+  lastFarmTimeSeconds: number;
+  lastClearCount: number;
 }
 
 export interface BoxTimerCatalogEntry {
@@ -466,6 +476,19 @@ export interface BoxTimerState {
   defaultCooldownSeconds: number;
   playerLogPath: string;
   playerLogAvailable: boolean;
+  disclaimer?: string;
+  routeTimerEnabled: boolean;
+  routeTimerRemainingSeconds: number | null;
+  routeTimerProgress: number;
+  sessionDrops: {
+    total: number;
+    byLevel: Record<number, number>;
+    byLevelAndGrade: Record<string, number>;
+    common: number;
+    stageBoss: number;
+    actBoss: number;
+    paused: boolean;
+  };
 }
 
 export type UpdatePhase =
@@ -538,4 +561,44 @@ export interface TbhApi {
   downloadUpdate(): Promise<UpdateStatus>;
   quitAndInstall(): Promise<void>;
   onUpdateStatus(cb: (status: UpdateStatus) => void): () => void;
+  setRouteTimerEnabled(enabled: boolean): Promise<BoxTimerState>;
+  clearRouteTimer(): Promise<BoxTimerState>;
+  resetSessionDrops(): Promise<BoxTimerState>;
+  setSessionDropsPaused(paused: boolean): Promise<BoxTimerState>;
+  getBestOffers(): Promise<BestOffersState>;
+  refreshBestOffers(force?: boolean): Promise<BestOffersState>;
+  cancelBestOffers(): void;
+  onBestOffersProgress(cb: (p: BestOffersProgress) => void): () => void;
+  onConfigUpdated(cb: (config: AppConfig) => void): () => void;
+}
+
+export interface BuyOrderEntry {
+  price: number;
+  priceRaw: string;
+  quantity: number;
+}
+
+export interface BestOfferItem {
+  itemKey: number;
+  name: string;
+  grade: string;
+  marketHashName: string;
+  count: number;
+  buyOrders: BuyOrderEntry[];
+  highestBuyOrder: number | null;
+  highestBuyOrderRaw: string | null;
+  fetchedUtc: string;
+}
+
+export interface BestOffersProgress {
+  done: number;
+  total: number;
+  current: string;
+  running: boolean;
+}
+
+export interface BestOffersState {
+  items: BestOfferItem[];
+  running: boolean;
+  progress?: BestOffersProgress;
 }

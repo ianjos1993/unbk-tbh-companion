@@ -13,6 +13,7 @@ import { clearDiagnosticLogs, createLogger, logRendererError } from "../log";
 import { clearAppDataFiles, getAppDataPaths } from "../services/appData";
 import { UpdateService } from "../services/UpdateService";
 import { NotificationService } from "../services/NotificationService";
+import { BestOffersService } from "../services/BestOffersService";
 import type {
   AppDataClearTarget,
   BoxTrackerSortOrder,
@@ -21,6 +22,8 @@ import type {
   WindowLayoutPrefs,
 } from "../../../shared/types";
 import type { NotificationSoundId } from "../../../shared/notificationCatalog";
+import { IPC } from "../../../shared/ipc";
+import { broadcast } from "../services/broadcast";
 
 const appDataLog = createLogger("appData");
 import { createMainWindow as buildMainWindow } from "../windows/mainWindow";
@@ -35,6 +38,7 @@ const inventory = new InventoryService();
 const chests = new ChestService();
 const pets = new PetService();
 const boxTimers = new BoxTimerService();
+const bestOffers = new BestOffersService();
 
 function focusMainWindow(): void {
   if (mainWindow && !mainWindow.isDestroyed()) {
@@ -55,17 +59,43 @@ const updates = new UpdateService({
   onUpdateAvailable: (version) => notifications.showUpdateAvailable(version),
 });
 
+function countStageBoxes(items: Array<{ itemKey: number }>): Map<number, number> {
+  const counts = new Map<number, number>();
+  for (const item of items) {
+    const id = item.itemKey;
+    if (id >= 910000 && id < 1000000) {
+      counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+  }
+  return counts;
+}
+
 boxTimers.setOnChestReady((payload) => notifications.showChestReady(payload));
 boxTimers.setOnChestDropped((payload) => notifications.showChestDrop(payload));
 const tracking = new TrackingService(
-  (snap) => inventory.onInventory(snap),
+  (snap) => {
+    const prevSnapshot = inventory.getRawSnapshot();
+    inventory.onInventory(snap);
+
+    if (prevSnapshot) {
+      const prevCounts = countStageBoxes(prevSnapshot.items);
+      const newCounts = countStageBoxes(snap.items);
+
+      for (const [boxId, newCount] of newCounts.entries()) {
+        const prevCount = prevCounts.get(boxId) ?? 0;
+        if (newCount > prevCount) {
+          boxTimers.markDropped(boxId, false, newCount - prevCount);
+        }
+      }
+    }
+  },
   (text, mtime) => {
     const inv = inventory.parseFromSave(text, mtime);
     chests.onSave(text, mtime, inv.chests);
     pets.onSave(text, mtime);
     return inv;
   },
-  (stageKey) => boxTimers.setCurrentStageKey(stageKey),
+  (stageKey, stageWave) => boxTimers.onSaveRead(stageKey, stageWave || 0),
   sessionState,
   {
     onDrop: (itemKey) => {
@@ -94,12 +124,18 @@ function persistWindowLayout<K extends keyof WindowLayoutPrefs>(
   saveConfig(config);
 }
 
+let appTickTimer: NodeJS.Timeout | null = null;
+
 export function startTracking(): SessionUiSnapshot {
   config = loadConfig();
   inventory.initMarket(config.currency);
   inventory.loadGameData();
+  bestOffers.loadCache(config.currency);
   const ui = sessionState.load(config);
   tracking.start(config);
+  appTickTimer = setInterval(() => {
+    boxTimers.tick();
+  }, 1000);
   return ui;
 }
 
@@ -122,6 +158,10 @@ export function stopTracking(): void {
   tracking.flushSession();
   tracking.stop();
   boxTimers.stopTick();
+  if (appTickTimer) {
+    clearInterval(appTickTimer);
+    appTickTimer = null;
+  }
 }
 
 export function openMainWindow(): BrowserWindow {
@@ -186,6 +226,14 @@ export function getAppServices() {
     setBoxTrackerCooldown: (boxId: number, cooldownSeconds: number) =>
       boxTimers.setCooldownSeconds(boxId, cooldownSeconds),
     clearBoxTrackerCooldown: (boxId: number) => boxTimers.clearCooldownOverride(boxId),
+    setRouteTimerEnabled: (enabled: boolean) => boxTimers.setRouteTimerEnabled(enabled),
+    clearRouteTimer: () => boxTimers.clearRouteTimer(),
+    resetSessionDrops: () => boxTimers.resetSessionDrops(),
+    setSessionDropsPaused: (paused: boolean) => boxTimers.setSessionDropsPaused(paused),
+    getBestOffers: () => bestOffers.getState(inventory.getInventory()?.rows ?? undefined),
+    refreshBestOffers: (force?: boolean) =>
+      bestOffers.scan(inventory.getInventory()?.rows ?? null, config.currency, force),
+    cancelBestOffers: () => bestOffers.cancel(),
     setBoxTrackerFarmStage: (boxId: number, stageKey: number) =>
       boxTimers.setFarmStageKey(boxId, stageKey),
     clearBoxTrackerFarmStage: (boxId: number) => boxTimers.clearFarmStageOverride(boxId),
@@ -202,6 +250,8 @@ export function getAppServices() {
     setCurrency: (iso: string) => {
       config.currency = iso;
       saveConfig(config);
+      broadcast(IPC.CONFIG_UPDATED, config);
+      bestOffers.loadCache(iso);
       return inventory.setCurrency(iso);
     },
     getConfig: () => ({ ...config }),
@@ -229,7 +279,10 @@ export function getAppServices() {
             config = c;
             tracking.updateConfig(c);
           },
-          saveConfig,
+          saveConfig: (c) => {
+            saveConfig(c);
+            broadcast(IPC.CONFIG_UPDATED, c);
+          },
           getTracker: () => tracking.getTracker(),
           setTracker: (t) => tracking.setTracker(t),
           getMarket: () => inventory.getMarket(),

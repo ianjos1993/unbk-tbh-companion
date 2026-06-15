@@ -2,12 +2,14 @@ import { lazy, Suspense, useState } from "react";
 import { ErrorBoundary } from "./lib/ErrorBoundary";
 import { AppTabBar, type TabId } from "./components/AppTabBar";
 import { SaveStatusBar } from "./components/SaveStatusBar";
+import { useTbhContext } from "./context/tbhContext";
 
 const Live = lazy(() => import("./tabs/Live").then((m) => ({ default: m.Live })));
 const Inventory = lazy(() => import("./tabs/Inventory").then((m) => ({ default: m.Inventory })));
 const Chests = lazy(() => import("./tabs/Chests").then((m) => ({ default: m.Chests })));
 const Pets = lazy(() => import("./tabs/Pets").then((m) => ({ default: m.Pets })));
 const Market = lazy(() => import("./tabs/Market").then((m) => ({ default: m.Market })));
+const Offers = lazy(() => import("./tabs/Offers").then((m) => ({ default: m.Offers })));
 const Settings = lazy(() => import("./tabs/Settings").then((m) => ({ default: m.Settings })));
 const About = lazy(() => import("./tabs/About").then((m) => ({ default: m.About })));
 
@@ -21,9 +23,10 @@ function TabFallback() {
 
 export function App() {
   const [tab, setTab] = useState<TabId>("live");
+  const { theme } = useTbhContext();
 
   return (
-    <div className="flex h-full flex-col">
+    <div className={`flex h-full flex-col theme-${theme}`}>
       <header>
         <AppTabBar tab={tab} onTabChange={setTab} />
         <SaveStatusBar />
@@ -36,6 +39,7 @@ export function App() {
             {tab === "chests" && <Chests />}
             {tab === "pets" && <Pets />}
             {tab === "market" && <Market />}
+            {tab === "offers" && <Offers />}
             {tab === "settings" && <Settings />}
             {tab === "about" && <About />}
           </Suspense>

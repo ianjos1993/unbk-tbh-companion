@@ -75,6 +75,10 @@ export class InventoryService {
     return this.lastInventory;
   }
 
+  getRawSnapshot(): InventorySnapshot | null {
+    return this.lastInventoryRaw;
+  }
+
   gameDataStatus(): GameDataStatus {
     return this.gameData.status();
   }

@@ -36,7 +36,7 @@ export class TrackingService {
   constructor(
     onInventory: (snap: InventorySnapshot) => void,
     parseInventorySnapshot?: (text: string, mtime: number) => InventorySnapshot,
-    private readonly onStageKey?: (stageKey: number) => void,
+    private readonly onStageKey?: (stageKey: number, stageWave: number) => void,
     private readonly sessionState?: SessionStateService,
     private readonly playerLog?: PlayerLogHooks,
     private readonly onHeroLevelUp?: (events: HeroLevelUpEvent[]) => void,
@@ -161,7 +161,7 @@ export class TrackingService {
           this.restoreApplied = true;
         }
         this.tracker.update(snap);
-        this.onStageKey?.(snap.stageKey);
+        this.onStageKey?.(snap.stageKey, snap.stageWave);
         this.pushStats();
       },
       onError: (message) => {

@@ -1,8 +1,15 @@
 import { useEffect, useMemo, useState, startTransition, type ReactNode } from "react";
-import type { Stats, ResolvedInventory, PriceStatus, PriceProgress } from "../../../shared/types";
+import type {
+  Stats,
+  ResolvedInventory,
+  PriceStatus,
+  PriceProgress,
+  AppConfig,
+} from "../../../shared/types";
 import { formatPriceRefreshMessage } from "../lib/formatPriceRefreshMessage";
 import { reportIpcError } from "../lib/reportError";
 import { TbhContext } from "./tbhContext";
+import type { Language } from "../../core/i18n";
 
 export function TbhProvider({ children }: { children: ReactNode }) {
   const [stats, setStats] = useState<Stats | null>(null);
@@ -10,18 +17,39 @@ export function TbhProvider({ children }: { children: ReactNode }) {
   const [priceStatus, setPriceStatus] = useState<PriceStatus | null>(null);
   const [priceProgress, setPriceProgress] = useState<PriceProgress | null>(null);
   const [lastPriceRefreshMessage, setLastPriceRefreshMessage] = useState<string | null>(null);
+  const [language, setLanguage] = useState<Language>("en");
+  const [theme, setTheme] = useState<"classic" | "unbk">("classic");
+  const [config, setConfig] = useState<AppConfig | null>(null);
 
   useEffect(() => {
     let mounted = true;
 
-    void Promise.all([window.tbh.getStats(), window.tbh.getInventory(), window.tbh.pricesStatus()])
-      .then(([s, inv, ps]) => {
+    void Promise.all([
+      window.tbh.getStats(),
+      window.tbh.getInventory(),
+      window.tbh.pricesStatus(),
+      window.tbh.getConfig(),
+    ])
+      .then(([s, inv, ps, cfg]) => {
         if (!mounted) return;
         if (s) setStats(s);
         if (inv) setInventory(inv);
         setPriceStatus(ps);
+        if (cfg) {
+          setConfig(cfg);
+          setLanguage(cfg.language ?? "en");
+          setTheme(cfg.theme ?? "classic");
+        }
       })
       .catch(reportIpcError);
+
+    const offConfig = window.tbh.onConfigUpdated((cfg) => {
+      if (mounted) {
+        setConfig(cfg);
+        setLanguage(cfg.language ?? "en");
+        setTheme(cfg.theme ?? "classic");
+      }
+    });
 
     const offStats = window.tbh.onStats((s) => setStats(s));
     const offInventory = window.tbh.onInventory((inv) => setInventory(inv));
@@ -61,6 +89,7 @@ export function TbhProvider({ children }: { children: ReactNode }) {
 
     return () => {
       mounted = false;
+      offConfig();
       offStats();
       offInventory();
       offPriceStatus();
@@ -78,8 +107,28 @@ export function TbhProvider({ children }: { children: ReactNode }) {
       setPriceStatus,
       clearPriceProgress: () => setPriceProgress(null),
       clearLastPriceRefreshMessage: () => setLastPriceRefreshMessage(null),
+      language,
+      setLanguage: (lang: Language) => {
+        setLanguage(lang);
+        void window.tbh.saveConfig({ language: lang }).catch(reportIpcError);
+      },
+      theme,
+      setTheme: (t: "classic" | "unbk") => {
+        setTheme(t);
+        void window.tbh.saveConfig({ theme: t }).catch(reportIpcError);
+      },
+      config,
     }),
-    [stats, inventory, priceStatus, priceProgress, lastPriceRefreshMessage],
+    [
+      stats,
+      inventory,
+      priceStatus,
+      priceProgress,
+      lastPriceRefreshMessage,
+      language,
+      theme,
+      config,
+    ],
   );
 
   return <TbhContext.Provider value={value}>{children}</TbhContext.Provider>;

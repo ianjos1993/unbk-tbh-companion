@@ -7,4 +7,7 @@ export function registerMarketHandlers(ipc: IpcMain, services: AppServices): voi
   ipc.handle(IPC.PRICES_REFRESH, (_e, force?: boolean) => services.refreshPrices(force));
   ipc.on(IPC.PRICES_CANCEL, () => services.cancelPrices());
   ipc.handle(IPC.SET_CURRENCY, (_e, iso: string) => services.setCurrency(iso));
+  ipc.handle(IPC.GET_BEST_OFFERS, () => services.getBestOffers());
+  ipc.handle(IPC.REFRESH_BEST_OFFERS, (_e, force?: boolean) => services.refreshBestOffers(force));
+  ipc.on(IPC.CANCEL_BEST_OFFERS, () => services.cancelBestOffers());
 }

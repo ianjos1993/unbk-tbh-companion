@@ -27,12 +27,15 @@ const DEFAULTS: AppConfig = {
   es3Password: DEFAULT_PASSWORD,
   pollIntervalSeconds: 5,
   rollingWindowMinutes: 5,
+  trackCubeExp: false,
   startTopmost: true,
   logHistoryCsv: true,
   currency: "USD",
   notificationsEnabled: true,
   notifyOnUpdateAvailable: true,
   notificationPrefs: DEFAULT_NOTIFICATION_PREFS,
+  language: "en",
+  theme: "classic",
 };
 
 type RawConfig = Partial<AppConfig> & { chestSoundVariant?: LegacyChestSoundVariant };

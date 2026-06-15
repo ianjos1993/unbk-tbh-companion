@@ -37,6 +37,13 @@ interface PersistedFile {
   idealStageKeyByBoxId?: Record<string, number>;
   notifyWhenReadyByBoxId?: Record<string, boolean>;
   sortOrder?: BoxTrackerSortOrder;
+  routeTimerEnabled?: boolean;
+  routeTimerTime?: number | null;
+  hasLeftHighestStage?: boolean;
+  farmTimers?: Array<[number, number]>;
+  clearCounts?: Array<[number, number]>;
+  lastFarmTimes?: Array<[number, number]>;
+  lastClearCounts?: Array<[number, number]>;
 }
 
 export class BoxTimerService {
@@ -60,6 +67,25 @@ export class BoxTimerService {
   private playerLogPath = "";
   private playerLogAvailable = false;
 
+  // Custom properties from local features:
+  private farmTimers = new Map<number, number>();
+  private lastDroppedTimes = new Map<number, number>();
+  private lastSaveReadTime = 0;
+  private routeTimerEnabled = false;
+  private routeTimerTime: number | null = null;
+  private hasLeftHighestStage = false;
+  private sessionDropsTotal = 0;
+  private sessionDropsByLevel = new Map<number, number>();
+  private sessionDropsByLevelAndGrade = new Map<string, number>();
+  private sessionDropsPaused = false;
+  private sessionCommon = 0;
+  private sessionStageBoss = 0;
+  private sessionActBoss = 0;
+  private clearCounts = new Map<number, number>();
+  private lastFarmTimes = new Map<number, number>();
+  private lastClearCounts = new Map<number, number>();
+  private prevStageWave = 0;
+
   constructor() {
     this.routeBoxIds = [...this.routeById.keys()].sort(
       (a, b) => (this.boxById.get(a)?.level ?? 0) - (this.boxById.get(b)?.level ?? 0) || a - b,
@@ -69,8 +95,30 @@ export class BoxTimerService {
   }
 
   setCurrentStageKey(key: number): void {
+    this.onSaveRead(key, 0);
+  }
+
+  onSaveRead(key: number, stageWave: number): void {
+    this.lastSaveReadTime = Date.now();
+
+    for (const boxId of this.enabledBoxIds) {
+      const route = this.routeById.get(boxId);
+      if (route && route.idealStageKey === key) {
+        if (this.currentStageKey === key && this.prevStageWave > 0) {
+          if (stageWave < this.prevStageWave) {
+            const current = this.clearCounts.get(boxId) ?? 0;
+            this.clearCounts.set(boxId, current + 1);
+            this.persist();
+          }
+        }
+      }
+    }
+
+    this.prevStageWave = stageWave;
+
     if (this.currentStageKey === key) return;
     this.currentStageKey = key;
+    this.tickRouteTimer();
     this.push();
   }
 
@@ -91,15 +139,70 @@ export class BoxTimerService {
     return this.buildState();
   }
 
-  markDropped(boxId: number): BoxTimerState {
-    if (!this.isEnabledRoute(boxId)) return this.buildState();
-    this.timers.set(boxId, Date.now());
-    const box = this.boxById.get(boxId);
-    this.onChestDropped?.({
-      boxId,
-      name: box?.name ?? `Box ${boxId}`,
-      level: box?.level ?? null,
-    });
+  markDropped(boxId: number, _isManual = true, quantity = 1): BoxTimerState {
+    const now = Date.now();
+    this.lastDroppedTimes.set(boxId, now);
+
+    const isTracked = this.routeById.has(boxId);
+    if (isTracked && this.enabledBoxIds.has(boxId)) {
+      this.timers.set(boxId, now);
+
+      this.lastFarmTimes.set(boxId, this.farmTimers.get(boxId) ?? 0);
+      this.lastClearCounts.set(boxId, this.clearCounts.get(boxId) ?? 0);
+
+      this.farmTimers.set(boxId, 0);
+      this.clearCounts.set(boxId, 0);
+
+      if (this.routeTimerEnabled && this.routeTimerTime === null) {
+        this.routeTimerTime = now;
+        const highestStageKey = this.getHighestLevelTrackedStageKey();
+        this.hasLeftHighestStage = this.currentStageKey !== highestStageKey;
+      }
+
+      const box = this.boxById.get(boxId);
+      this.onChestDropped?.({
+        boxId,
+        name: box?.name ?? `Box ${boxId}`,
+        level: box?.level ?? null,
+      });
+    }
+
+    if (!this.sessionDropsPaused) {
+      const box = this.boxById.get(boxId);
+      const level = box?.level ?? Math.floor((boxId % 10000) / 10);
+      this.sessionDropsByLevel.set(level, (this.sessionDropsByLevel.get(level) ?? 0) + quantity);
+
+      let grade = box?.grade;
+      if (!grade) {
+        const prefix = Math.floor(boxId / 10000);
+        if (prefix === 91) grade = "COMMON";
+        else if (prefix === 92) grade = "RARE";
+        else if (prefix === 93) grade = "LEGENDARY";
+        else if (prefix === 94) grade = "IMMORTAL";
+        else if (prefix === 95) grade = "ARCANA";
+        else if (prefix === 96) grade = "BEYOND";
+        else if (prefix === 97) grade = "CELESTIAL";
+        else if (prefix === 98) grade = "DIVINE";
+        else if (prefix === 99) grade = "COSMIC";
+        else grade = "COMMON";
+      }
+      const compositeKey = `${level}_${grade}`;
+      this.sessionDropsByLevelAndGrade.set(
+        compositeKey,
+        (this.sessionDropsByLevelAndGrade.get(compositeKey) ?? 0) + quantity,
+      );
+
+      const prefix = Math.floor(boxId / 10000);
+      if (prefix === 91) {
+        this.sessionCommon += quantity;
+      } else if (prefix === 92 || prefix === 94 || prefix === 96 || prefix === 98) {
+        this.sessionStageBoss += quantity;
+      } else if (prefix === 93 || prefix === 95 || prefix === 97 || prefix === 99) {
+        this.sessionActBoss += quantity;
+      }
+      this.sessionDropsTotal += quantity;
+    }
+
     return this.commitState();
   }
 
@@ -116,7 +219,7 @@ export class BoxTimerService {
     log.info(
       `Stage boss drop detected from Player.log (ItemKey ${itemKey} → Lv${this.boxById.get(boxId)?.level ?? "?"})`,
     );
-    this.markDropped(boxId);
+    this.markDropped(boxId, false);
     return true;
   }
 
@@ -130,6 +233,11 @@ export class BoxTimerService {
   clearTimer(boxId: number): BoxTimerState {
     this.timers.delete(boxId);
     this.wasOnCooldown.delete(boxId);
+    this.lastDroppedTimes.delete(boxId);
+    this.farmTimers.delete(boxId);
+    this.clearCounts.delete(boxId);
+    this.lastFarmTimes.delete(boxId);
+    this.lastClearCounts.delete(boxId);
     return this.commitState();
   }
 
@@ -194,6 +302,52 @@ export class BoxTimerService {
     return this.commitState();
   }
 
+  setRouteTimerEnabled(enabled: boolean): BoxTimerState {
+    this.routeTimerEnabled = enabled;
+    if (!enabled) {
+      this.routeTimerTime = null;
+      this.hasLeftHighestStage = false;
+    }
+    return this.commitState();
+  }
+
+  clearRouteTimer(): BoxTimerState {
+    this.routeTimerTime = null;
+    this.hasLeftHighestStage = false;
+    return this.commitState();
+  }
+
+  resetSessionDrops(): BoxTimerState {
+    this.sessionDropsTotal = 0;
+    this.sessionDropsByLevel.clear();
+    this.sessionDropsByLevelAndGrade.clear();
+    this.sessionCommon = 0;
+    this.sessionStageBoss = 0;
+    this.sessionActBoss = 0;
+    this.lastDroppedTimes.clear();
+    return this.commitState();
+  }
+
+  setSessionDropsPaused(paused: boolean): BoxTimerState {
+    this.sessionDropsPaused = paused;
+    return this.commitState();
+  }
+
+  recordChestDrops(type: number, quantity: number): BoxTimerState {
+    if (this.sessionDropsPaused) return this.buildState();
+    if (type === 0) {
+      this.sessionCommon += quantity;
+    } else if (type === 1) {
+      this.sessionStageBoss += quantity;
+    } else if (type === 2) {
+      this.sessionActBoss += quantity;
+    } else {
+      return this.buildState();
+    }
+    this.sessionDropsTotal += quantity;
+    return this.commitState();
+  }
+
   /** Reset timers and enabled routes after box_timers.json was deleted. */
   resetStorage(): BoxTimerState {
     this.timers.clear();
@@ -203,12 +357,13 @@ export class BoxTimerService {
     this.notifyWhenReadyByBoxId.clear();
     this.sortOrder = "cooldown-first";
     this.wasOnCooldown.clear();
+    this.farmTimers.clear();
+    this.clearCounts.clear();
+    this.lastFarmTimes.clear();
+    this.lastClearCounts.clear();
+    this.lastDroppedTimes.clear();
     for (const id of this.defaultEnabledIds()) this.enabledBoxIds.add(id);
     return this.commitState();
-  }
-
-  private isEnabledRoute(boxId: number): boolean {
-    return this.routeById.has(boxId) && this.enabledBoxIds.has(boxId);
   }
 
   private commitState(): BoxTimerState {
@@ -341,7 +496,82 @@ export class BoxTimerService {
       progress,
       status: active ? "cooldown" : "ready",
       atIdealStage,
+      farmTimeSeconds: this.farmTimers.get(boxId) ?? 0,
+      clearCount: this.clearCounts.get(boxId) ?? 0,
+      lastFarmTimeSeconds: this.lastFarmTimes.get(boxId) ?? 0,
+      lastClearCount: this.lastClearCounts.get(boxId) ?? 0,
     };
+  }
+
+  private getHighestLevelTrackedStageKey(): number {
+    let highestStageKey = 0;
+    let maxLevel = -1;
+    for (const boxId of this.enabledBoxIds) {
+      const box = this.boxById.get(boxId);
+      const level = box?.level ?? 0;
+      if (level > maxLevel) {
+        maxLevel = level;
+        const farm = this.resolveFarmStage(boxId);
+        highestStageKey = farm.key;
+      }
+    }
+    return highestStageKey;
+  }
+
+  private tickRouteTimer(): void {
+    if (!this.routeTimerEnabled || this.routeTimerTime === null) return;
+
+    const now = Date.now();
+    const elapsed = (now - this.routeTimerTime) / 1000;
+    const limit = 20 * 60; // 20 minutes
+
+    if (elapsed >= limit) {
+      this.routeTimerTime = null;
+      this.hasLeftHighestStage = false;
+      this.persist();
+      return;
+    }
+
+    const highestStageKey = this.getHighestLevelTrackedStageKey();
+    if (highestStageKey > 0) {
+      if (this.currentStageKey !== highestStageKey) {
+        if (!this.hasLeftHighestStage) {
+          this.hasLeftHighestStage = true;
+          this.persist();
+        }
+      } else {
+        if (this.hasLeftHighestStage) {
+          this.routeTimerTime = null;
+          this.hasLeftHighestStage = false;
+          this.persist();
+        }
+      }
+    }
+  }
+
+  private tickFarmTimers(): void {
+    const now = Date.now();
+    if (now - this.lastSaveReadTime > 60000) return;
+
+    let updated = false;
+    for (const boxId of this.enabledBoxIds) {
+      const farm = this.resolveFarmStage(boxId);
+      if (farm.key > 0 && farm.key === this.currentStageKey) {
+        this.farmTimers.set(boxId, (this.farmTimers.get(boxId) ?? 0) + 1);
+        updated = true;
+      }
+    }
+    if (updated) {
+      this.persist();
+    }
+  }
+
+  tick(): void {
+    this.tickRouteTimer();
+    this.tickFarmTimers();
+    if (this.subscribers > 0) {
+      broadcast(IPC.BOX_TIMERS, this.buildState());
+    }
   }
 
   private buildState(): BoxTimerState {
@@ -372,6 +602,22 @@ export class BoxTimerService {
     const readyCount = rows.filter((r) => r.status === "ready").length;
     const cooldownCount = rows.filter((r) => r.status === "cooldown").length;
 
+    let routeTimerRemainingSeconds: number | null = null;
+    let routeTimerProgress = 0;
+    if (this.routeTimerEnabled && this.routeTimerTime !== null) {
+      const elapsed = (now - this.routeTimerTime) / 1000;
+      const limit = 20 * 60; // 20 minutes
+      const rem = Math.ceil(limit - elapsed);
+      if (rem <= 0) {
+        this.routeTimerTime = null;
+        this.hasLeftHighestStage = false;
+        this.persist();
+      } else {
+        routeTimerRemainingSeconds = rem;
+        routeTimerProgress = elapsed / limit;
+      }
+    }
+
     return {
       rows,
       catalog: this.buildCatalog(),
@@ -383,6 +629,19 @@ export class BoxTimerService {
       defaultCooldownSeconds: this.catalogFile.defaultCooldownSeconds ?? 720,
       playerLogPath: this.playerLogPath,
       playerLogAvailable: this.playerLogAvailable,
+      disclaimer: "Timers are approximate. The cooldown starts when the box drops or is reset.",
+      routeTimerEnabled: this.routeTimerEnabled,
+      routeTimerRemainingSeconds,
+      routeTimerProgress,
+      sessionDrops: {
+        total: this.sessionDropsTotal,
+        byLevel: Object.fromEntries(this.sessionDropsByLevel.entries()),
+        byLevelAndGrade: Object.fromEntries(this.sessionDropsByLevelAndGrade.entries()),
+        common: this.sessionCommon,
+        stageBoss: this.sessionStageBoss,
+        actBoss: this.sessionActBoss,
+        paused: this.sessionDropsPaused,
+      },
     };
   }
 
@@ -439,6 +698,28 @@ export class BoxTimerService {
       } else {
         for (const id of this.defaultEnabledIds()) this.enabledBoxIds.add(id);
       }
+
+      this.routeTimerEnabled = raw.routeTimerEnabled ?? false;
+      this.routeTimerTime = raw.routeTimerTime ?? null;
+      this.hasLeftHighestStage = raw.hasLeftHighestStage ?? false;
+
+      const farmTimersRaw = raw.farmTimers ?? [];
+      for (const [boxId, secs] of farmTimersRaw) {
+        this.farmTimers.set(boxId, secs);
+      }
+
+      const clearCountsRaw = raw.clearCounts ?? [];
+      for (const [boxId, val] of clearCountsRaw) {
+        this.clearCounts.set(boxId, val);
+      }
+      const lastFarmTimesRaw = raw.lastFarmTimes ?? [];
+      for (const [boxId, val] of lastFarmTimesRaw) {
+        this.lastFarmTimes.set(boxId, val);
+      }
+      const lastClearCountsRaw = raw.lastClearCounts ?? [];
+      for (const [boxId, val] of lastClearCountsRaw) {
+        this.lastClearCounts.set(boxId, val);
+      }
     } catch {
       for (const id of this.defaultEnabledIds()) this.enabledBoxIds.add(id);
     }
@@ -467,6 +748,13 @@ export class BoxTimerService {
           idealStageKeyByBoxId,
           notifyWhenReadyByBoxId,
           sortOrder: this.sortOrder,
+          routeTimerEnabled: this.routeTimerEnabled,
+          routeTimerTime: this.routeTimerTime,
+          hasLeftHighestStage: this.hasLeftHighestStage,
+          farmTimers: [...this.farmTimers.entries()],
+          clearCounts: [...this.clearCounts.entries()],
+          lastFarmTimes: [...this.lastFarmTimes.entries()],
+          lastClearCounts: [...this.lastClearCounts.entries()],
         },
         null,
         2,
