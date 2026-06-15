@@ -45,16 +45,8 @@
         "to": "data"
       },
       {
-        "from": "../docs/design/icons/tray-icon-32.png",
-        "to": "tray-icon-32.png"
-      },
-      {
-        "from": "../docs/design/icons/companion-icon-256.png",
-        "to": "companion-icon-256.png"
-      },
-      {
-        "from": "../docs/design/icons/companion-icon.ico",
-        "to": "companion-icon.ico"
+        "from": "../docs/design/icons/concept-companion-512.png",
+        "to": "concept-companion-512.png"
       },
       {
         "from": "resources/sounds",

@@ -7,6 +7,8 @@ import { stageName } from "../core/stages";
 import { IconButton } from "./components/ui/IconButton";
 import { OverlayFrame } from "./components/ui/OverlayFrame";
 
+import { useTbhContext } from "./context/tbhContext";
+
 const RATE_TIP =
   "XP/hour updates only when the game writes new XP to the save (often up to " +
   "3 minutes apart, sometimes longer). It holds steady between writes instead of decaying.";
@@ -15,6 +17,7 @@ const GOLD_TIP =
   "runes) is ignored, so it's accurate while farming.";
 
 export function Overlay() {
+  const { theme } = useTbhContext();
   const stats = useStats();
   const inv = useInventory();
   const priceStatus = usePriceStatus();
@@ -28,7 +31,7 @@ export function Overlay() {
     : "pricing…";
 
   return (
-    <OverlayFrame>
+    <OverlayFrame className={`theme-${theme}`}>
       <div className="flex items-center justify-between">
         <span className="whitespace-nowrap text-[10px] font-bold tracking-wide text-muted">
           TBH Companion

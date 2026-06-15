@@ -97,6 +97,11 @@ export function TbhProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    document.body.classList.remove("theme-classic", "theme-unbk");
+    document.body.classList.add(`theme-${theme}`);
+  }, [theme]);
+
   const value = useMemo(
     () => ({
       stats,

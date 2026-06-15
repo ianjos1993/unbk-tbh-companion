@@ -3,6 +3,7 @@ import { ErrorBoundary } from "./lib/ErrorBoundary";
 import { AppTabBar, type TabId } from "./components/AppTabBar";
 import { SaveStatusBar } from "./components/SaveStatusBar";
 import { useTbhContext } from "./context/tbhContext";
+import { version } from "../../package.json";
 
 const Live = lazy(() => import("./tabs/Live").then((m) => ({ default: m.Live })));
 const Inventory = lazy(() => import("./tabs/Inventory").then((m) => ({ default: m.Inventory })));
@@ -26,7 +27,7 @@ export function App() {
   const { theme } = useTbhContext();
 
   return (
-    <div className={`flex h-full flex-col theme-${theme}`}>
+    <div className={`app flex h-full flex-col theme-${theme}`}>
       <header>
         <AppTabBar tab={tab} onTabChange={setTab} />
         <SaveStatusBar />
@@ -45,6 +46,15 @@ export function App() {
           </Suspense>
         </ErrorBoundary>
       </main>
+      <footer className="app-footer">
+        <span>© {new Date().getFullYear()} UNBROKEN — </span>
+        <a href="https://www.unbk.com.br" target="_blank" rel="noopener noreferrer">
+          unbk.com.br
+        </a>
+        <span style={{ marginLeft: "8px", color: "var(--muted)", fontSize: "11px" }}>
+          — v{version}
+        </span>
+      </footer>
     </div>
   );
 }

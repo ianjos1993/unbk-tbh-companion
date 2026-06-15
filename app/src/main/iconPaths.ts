@@ -7,7 +7,7 @@ function devIconsDir(): string {
 }
 
 function windowIconFileName(): string {
-  return process.platform === "win32" ? "companion-icon.ico" : "companion-icon-256.png";
+  return "concept-companion-512.png";
 }
 
 export function appIconPath(): string {
@@ -19,9 +19,9 @@ export function appIconPath(): string {
 
 export function trayIconPath(): string {
   if (app.isPackaged) {
-    return join(process.resourcesPath, "tray-icon-32.png");
+    return join(process.resourcesPath, "concept-companion-512.png");
   }
-  return join(devIconsDir(), "tray-icon-32.png");
+  return join(devIconsDir(), "concept-companion-512.png");
 }
 
 export function appIconImage() {

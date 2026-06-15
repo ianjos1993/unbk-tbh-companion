@@ -22,6 +22,17 @@
   --font-sans: "Segoe UI", system-ui, sans-serif;
 }
 
+:root {
+  --bg: #0f1117;
+  --panel: #171a23;
+  --card: #1d212c;
+  --border: #2a2f3d;
+  --fg: #e8eaf0;
+  --muted: #8b93a7;
+  --accent: #5ad17a;
+  --gold: #e8c45a;
+}
+
 @layer base {
   * {
     box-sizing: border-box;
@@ -34,7 +45,9 @@
   }
 
   body {
-    @apply bg-bg font-sans text-sm text-fg select-none;
+    background-color: var(--bg);
+    color: var(--fg);
+    @apply font-sans text-sm select-none;
   }
 }
 
@@ -713,9 +726,7 @@
 }
 
 /* --- UnBK Guild Theme --- */
-.app.theme-unbk,
-.overlay.theme-unbk,
-.box-tracker.theme-unbk {
+.theme-unbk {
   --bg: #0c0b0a;
   --panel: #141211;
   --card: #1c1917;
@@ -727,18 +738,18 @@
 }
 
 /* Specific button styles for UnBK theme */
-.app.theme-unbk .btn.primary {
+.theme-unbk .btn.primary {
   background: var(--accent);
   border-color: var(--accent);
   color: #0c0b0a;
 }
 
-.app.theme-unbk .tab.active {
+.theme-unbk .tab.active {
   border-bottom: 2px solid var(--accent);
 }
 
-.app.theme-unbk .reset:hover,
-.app.theme-unbk .btn:hover {
+.theme-unbk .reset:hover,
+.theme-unbk .btn:hover {
   border-color: var(--accent);
 }
 

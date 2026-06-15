@@ -2,6 +2,7 @@ import { AppToolbar } from "./AppToolbar";
 import { cn } from "../lib/cn";
 import { useTbhContext } from "../context/tbhContext";
 import { t } from "../../core/i18n";
+import logoImg from "../logo.png";
 
 export type TabId =
   | "live"
@@ -41,6 +42,9 @@ export function AppTabBar({ tab, onTabChange }: { tab: TabId; onTabChange: (tab:
 
   return (
     <div className="flex items-end gap-2 border-b border-border bg-panel px-2 pt-1.5">
+      <div className="logo-container">
+        <img src={logoImg} alt="UnBK Logo" className="logo-img" />
+      </div>
       <nav className="flex min-w-0 flex-1 gap-0.5" aria-label="Main tabs">
         {TABS.map((tItem) => (
           <button
