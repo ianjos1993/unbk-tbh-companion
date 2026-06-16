@@ -18,7 +18,7 @@ export function TbhProvider({ children }: { children: ReactNode }) {
   const [priceProgress, setPriceProgress] = useState<PriceProgress | null>(null);
   const [lastPriceRefreshMessage, setLastPriceRefreshMessage] = useState<string | null>(null);
   const [language, setLanguage] = useState<Language>("en");
-  const [theme, setTheme] = useState<"classic" | "unbk">("classic");
+  const [theme, setTheme] = useState<"classic" | "unbk">("unbk");
   const [config, setConfig] = useState<AppConfig | null>(null);
 
   useEffect(() => {
@@ -38,7 +38,7 @@ export function TbhProvider({ children }: { children: ReactNode }) {
         if (cfg) {
           setConfig(cfg);
           setLanguage(cfg.language ?? "en");
-          setTheme(cfg.theme ?? "classic");
+          setTheme(cfg.theme ?? "unbk");
         }
       })
       .catch(reportIpcError);

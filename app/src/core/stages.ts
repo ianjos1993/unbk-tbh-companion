@@ -23,3 +23,11 @@ export function stageName(key: number, wave?: number | null): string {
   if (wave) name += ` (w${wave})`;
   return name;
 }
+
+export function translateStageName(name: string, lang: string): string {
+  if (lang !== "pt-BR") return name;
+  return name
+    .replace("Nightmare", "Pesadelo")
+    .replace("Hell", "Inferno")
+    .replace("Torment", "Tormenta");
+}

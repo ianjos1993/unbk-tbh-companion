@@ -22,7 +22,7 @@ export function CapacityBar({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-full bg-panel",
+        "overflow-hidden rounded-full border border-border/40 bg-panel",
         compact ? "my-1.5 h-1.5" : "h-2.5",
         className,
       )}

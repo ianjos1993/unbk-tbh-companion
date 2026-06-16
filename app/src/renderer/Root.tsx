@@ -21,7 +21,7 @@ export function Root() {
   };
 
   return (
-    <ErrorBoundary title="TBH Companion failed to start">
+    <ErrorBoundary title="UnBK - TBH Companion failed to start">
       <TbhProvider>{renderContent()}</TbhProvider>
     </ErrorBoundary>
   );

@@ -4,10 +4,10 @@ import { cn } from "../../lib/cn";
 type Variant = "full" | "info" | "success" | "muted" | "statusReady" | "statusCooldown";
 
 const variantClasses: Record<Variant, string> = {
-  full: "bg-status-danger font-semibold text-white",
-  info: "border border-status-info-border bg-card font-semibold text-status-info",
-  success: "border border-status-success-border bg-card font-semibold text-status-success",
-  muted: "border border-border bg-card font-medium text-muted",
+  full: "bg-status-danger font-semibold text-white shadow-[0_0_10px_rgba(239,68,68,0.25)]",
+  info: "border border-status-info-border/80 bg-card font-semibold text-status-info",
+  success: "border border-status-success-border/80 bg-card font-semibold text-status-success",
+  muted: "border border-border/70 bg-panel font-medium text-muted",
   statusReady: "bg-status-success/15 font-bold tabular-nums text-status-success",
   statusCooldown: "bg-status-info/15 font-bold tabular-nums text-status-info",
 };

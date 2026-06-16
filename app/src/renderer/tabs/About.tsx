@@ -7,8 +7,9 @@ import { ProgressBar } from "../components/ui/ProgressBar";
 import { Section } from "../components/ui/Section";
 import { TabHeader } from "../components/ui/TabHeader";
 import { TabPage } from "../components/ui/TabPage";
+import { useTbhContext } from "../context/tbhContext";
 
-const GITHUB_REPO = "https://github.com/ianjos1993/tbh-companion";
+const GITHUB_REPO = "https://github.com/ianjos1993/unbk-tbh-companion";
 const GITHUB_RELEASES = `${GITHUB_REPO}/releases`;
 
 function githubReleaseUrl(version: string): string {
@@ -28,26 +29,43 @@ function fmtBytes(bytes: number | undefined): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function statusMessage(status: UpdateStatus): string | null {
+function statusMessage(status: UpdateStatus, lang: string): string | null {
   switch (status.phase) {
     case "disabled":
-      return "Updates aren't available in this build.";
+      return lang === "pt-BR"
+        ? "Atualizações não estão disponíveis nesta versão do build."
+        : "Updates aren't available in this build.";
     case "checking":
-      return "Checking for a newer release…";
+      return lang === "pt-BR"
+        ? "Verificando uma versão mais recente…"
+        : "Checking for a newer release…";
     case "not-available":
-      return "You're on the latest release.";
+      return lang === "pt-BR"
+        ? "Você está na versão mais recente."
+        : "You're on the latest release.";
     case "available":
       return status.availableVersion
-        ? `Version ${status.availableVersion} is available.`
-        : "A newer version is available.";
+        ? lang === "pt-BR"
+          ? `Versão ${status.availableVersion} disponível.`
+          : `Version ${status.availableVersion} is available.`
+        : lang === "pt-BR"
+          ? "Uma versão mais recente está disponível."
+          : "A newer version is available.";
     case "downloading":
-      return "Downloading update…";
+      return lang === "pt-BR" ? "Baixando atualização…" : "Downloading update…";
     case "ready":
       return status.availableVersion
-        ? `Version ${status.availableVersion} is ready to install.`
-        : "Update downloaded and ready to install.";
+        ? lang === "pt-BR"
+          ? `Versão ${status.availableVersion} pronta para instalar.`
+          : `Version ${status.availableVersion} is ready to install.`
+        : lang === "pt-BR"
+          ? "Atualização baixada e pronta para instalar."
+          : "Update downloaded and ready to install.";
     case "error":
-      return status.error ?? "Update check failed.";
+      return (
+        status.error ??
+        (lang === "pt-BR" ? "Falha ao verificar atualizações." : "Update check failed.")
+      );
     default:
       return null;
   }
@@ -57,6 +75,7 @@ const externalLinkClass =
   "text-muted no-underline hover:text-accent hover:underline focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 export function About() {
+  const { language } = useTbhContext();
   const status = useUpdate();
   const [busy, setBusy] = useState(false);
 
@@ -93,18 +112,22 @@ export function About() {
   const canDownload = phase === "available" && !busy;
   const canInstall = phase === "ready";
   const percent = status?.percent !== undefined ? Math.min(100, Math.round(status.percent)) : 0;
-  const message = status ? statusMessage(status) : null;
+  const message = status ? statusMessage(status, language) : null;
   const showReleaseLink = status?.availableVersion && (phase === "available" || phase === "ready");
 
   return (
     <TabPage>
       <TabHeader
-        title="About"
-        intro="TBH Companion is an unofficial fan tool for Task Bar Hero. It reads your local save only — it never changes your save or connects to game servers."
+        title={language === "pt-BR" ? "Sobre" : "About"}
+        intro={
+          language === "pt-BR"
+            ? "UnBK - TBH Companion é uma ferramenta de fã não oficial para Task Bar Hero. Ele lê apenas o seu save local — nunca modifica seu save nem se conecta aos servidores do jogo."
+            : "UnBK - TBH Companion is an unofficial fan tool for Task Bar Hero. It reads your local save only — it never changes your save or connects to game servers."
+        }
       />
 
       <div className="flex flex-col gap-3.5">
-        <Section title="Version">
+        <Section title={language === "pt-BR" ? "Versão" : "Version"}>
           <p className="m-0">
             <strong>v{status?.currentVersion ?? "…"}</strong>
           </p>
@@ -126,17 +149,18 @@ export function About() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Release notes
+              {language === "pt-BR" ? "Notas de versão" : "Release notes"}
             </a>
           </p>
           <p className="m-0 max-w-2xl text-xs text-muted">
-            Not affiliated with Tesseract Studio. Fan-made companion for personal stats and
-            inventory valuation.
+            {language === "pt-BR"
+              ? "Não afiliado à Tesseract Studio. Ferramenta de fã para estatísticas pessoais e avaliação de inventário."
+              : "Not affiliated with Tesseract Studio. Fan-made companion for personal stats and inventory valuation."}
           </p>
         </Section>
 
         {!isDisabled && (
-          <Section title="Updates" className="max-w-md">
+          <Section title={language === "pt-BR" ? "Atualizações" : "Updates"} className="max-w-md">
             {message && (
               <p className={`m-0 ${phase === "error" ? "text-accent" : "text-muted"}`}>{message}</p>
             )}
@@ -163,7 +187,7 @@ export function About() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  v{status.availableVersion} on GitHub
+                  v{status.availableVersion} {language === "pt-BR" ? "no GitHub" : "on GitHub"}
                 </a>
               </p>
             )}
@@ -171,32 +195,40 @@ export function About() {
             <div className="mt-1 flex flex-wrap gap-2">
               {canCheck && (
                 <Button variant="primary" disabled={isChecking} onClick={() => void onCheck()}>
-                  {isChecking ? "Checking…" : "Check for updates"}
+                  {isChecking
+                    ? language === "pt-BR"
+                      ? "Verificando…"
+                      : "Checking…"
+                    : language === "pt-BR"
+                      ? "Verificar atualizações"
+                      : "Check for updates"}
                 </Button>
               )}
               {canDownload && (
                 <Button variant="primary" onClick={() => void onDownload()}>
-                  Download update
+                  {language === "pt-BR" ? "Baixar atualização" : "Download update"}
                 </Button>
               )}
               {canInstall && (
                 <Button variant="primary" onClick={onInstall}>
-                  Restart to install
+                  {language === "pt-BR" ? "Reiniciar para instalar" : "Restart to install"}
                 </Button>
               )}
             </div>
 
             {canInstall && (
               <p className="m-0 text-xs text-muted">
-                Restart closes the main window, Mini overlay, and stage boss chest tracker, then
-                installs over your existing folder. Windows may show an unsigned-app warning —
-                choose More info, then Run anyway (same as the first install).
+                {language === "pt-BR"
+                  ? "Reiniciar fecha a janela principal, o Mini overlay e o rastreador de baús, depois instala sobre sua pasta atual. O Windows pode exibir um aviso de aplicativo não assinado — escolha Mais informações e depois Executar mesmo assim (igual à primeira instalação)."
+                  : "Restart closes the main window, Mini overlay, and stage boss chest tracker, then installs over your existing folder. Windows may show an unsigned-app warning — choose More info, then Run anyway (same as the first install)."}
               </p>
             )}
 
             {phase === "idle" && (
               <p className="m-0 text-xs text-muted">
-                Check for updates to see if a newer version is on GitHub.
+                {language === "pt-BR"
+                  ? "Verifique se há uma versão mais recente no GitHub."
+                  : "Check for updates to see if a newer version is on GitHub."}
               </p>
             )}
           </Section>

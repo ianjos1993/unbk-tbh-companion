@@ -3,6 +3,11 @@ import type { LocationFilter, SortKey } from "../../lib/inventoryFilters";
 import { Field } from "../ui/Field";
 import { Input } from "../ui/Input";
 import { Select } from "../ui/Select";
+import { Button } from "../ui/Button";
+import { usePriceStatus, usePriceActions } from "../../lib/usePrices";
+import { reportIpcError } from "../../lib/reportError";
+import { useTbhContext } from "../../context/tbhContext";
+import { t } from "../../../core/i18n";
 
 export interface InventoryFiltersProps {
   query: string;
@@ -39,11 +44,27 @@ export function InventoryFilters({
   onTypeFilterChange,
   onLocationFilterChange,
 }: InventoryFiltersProps) {
+  const { language } = useTbhContext();
+  const status = usePriceStatus();
+  const { setPriceStatus, clearPriceProgress, clearLastPriceRefreshMessage } = usePriceActions();
+  const running = status?.running ?? false;
+
+  async function handleRefresh() {
+    clearLastPriceRefreshMessage();
+    clearPriceProgress();
+    try {
+      const res = await window.tbh.refreshPrices(false);
+      setPriceStatus(res.status);
+    } catch (err) {
+      reportIpcError(err, "inventory-refresh");
+    }
+  }
+
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Input
         className="max-w-xs flex-1"
-        placeholder="Search items..."
+        placeholder={t(language, "searchItemsPlaceholder")}
         value={query}
         onChange={(e) => onQueryChange(e.target.value)}
       />
@@ -51,12 +72,12 @@ export function InventoryFilters({
         className="min-w-0"
         value={gradeFilter}
         onChange={(e) => onGradeFilterChange(e.target.value)}
-        title="Filter by grade"
+        title={t(language, "titleFilterGrade")}
       >
-        <option value="ALL">All grades</option>
+        <option value="ALL">{t(language, "allGrades")}</option>
         {gradeOptions.map((g) => (
           <option key={g} value={g}>
-            {gradeLabel(g)}
+            {gradeLabel(g, language)}
           </option>
         ))}
       </Select>
@@ -64,12 +85,12 @@ export function InventoryFilters({
         className="min-w-0"
         value={typeFilter}
         onChange={(e) => onTypeFilterChange(e.target.value)}
-        title="Filter by type"
+        title={t(language, "titleFilterType")}
       >
-        <option value="ALL">All types</option>
-        {typeOptions.map((t) => (
-          <option key={t} value={t}>
-            {typeLabel(t)}
+        <option value="ALL">{t(language, "allTypes")}</option>
+        {typeOptions.map((tOpt) => (
+          <option key={tOpt} value={tOpt}>
+            {typeLabel(tOpt, language)}
           </option>
         ))}
       </Select>
@@ -77,30 +98,33 @@ export function InventoryFilters({
         className="min-w-0"
         value={locationFilter}
         onChange={(e) => onLocationFilterChange(e.target.value as LocationFilter)}
-        title="Filter by storage location"
+        title={t(language, "titleFilterLocation")}
       >
-        <option value="ALL">All locations</option>
-        <option value="inventory">Inventory</option>
-        <option value="stash">Stash</option>
-        <option value="trading">Trading</option>
-        <option value="equipped">Equipped</option>
-        <option value="unknown">Unknown</option>
+        <option value="ALL">{t(language, "allLocations")}</option>
+        <option value="inventory">{t(language, "locInventory")}</option>
+        <option value="stash">{t(language, "locStash")}</option>
+        <option value="trading">{t(language, "locTrading")}</option>
+        <option value="equipped">{t(language, "locEquipped")}</option>
+        <option value="unknown">{t(language, "locUnknown")}</option>
       </Select>
-      <Field label="Tradable only" checkbox>
+      <Field label={t(language, "tradableOnly")} checkbox>
         <input
           type="checkbox"
           checked={tradableOnly}
           onChange={(e) => onTradableOnlyChange(e.target.checked)}
         />
       </Field>
-      <Field label="In use only" checkbox>
+      <Field label={t(language, "inUseOnly")} checkbox>
         <input
           type="checkbox"
           checked={inUseOnly}
           onChange={(e) => onInUseOnlyChange(e.target.checked)}
         />
       </Field>
-      <span className="text-xs text-muted">{shownCount} shown</span>
+      <Button size="sm" variant="primary" disabled={running} onClick={() => void handleRefresh()}>
+        {running ? t(language, "btnRefreshing") : t(language, "btnRefreshPrices")}
+      </Button>
+      <span className="text-xs text-muted">{t(language, "shownCount", { count: shownCount })}</span>
     </div>
   );
 }

@@ -200,6 +200,29 @@ export interface Translations {
   soundOptionDigital: string;
   soundOptionMagic: string;
   soundOptionElectric: string;
+
+  // Pets translation keys
+  petsTitle: string;
+  petsIntro: string;
+  petsCurrentPassive: string;
+  petsNoPassives: string;
+  petsUnlockFarming: string;
+  petsFarmingSubtitle: string;
+  petsDlcSubtitle: string;
+  petsEquipped: string;
+  petsUnlocked: string;
+  petsInProgress: string;
+  petsKillsRemaining: string;
+  petsUnlockDlc: string;
+  petsBestStages: string;
+  petsWhereToFind: string;
+  petsWaitingSave: string;
+  petsKillsPerClear: string;
+  petsRunsToUnlock: string;
+
+  // Additional Inventory translation keys
+  inventoryTitle: string;
+  inventoryWaitingSave: string;
 }
 
 export const TRANSLATIONS: Record<Language, Translations> = {
@@ -216,7 +239,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     btnMini: "Mini",
     loadingTab: "Loading tab…",
     tabCrashed: "{tab} tab crashed",
-    failedToStart: "TBH Companion failed to start",
+    failedToStart: "UnBK - TBH Companion failed to start",
 
     saveConnecting: "Connecting to the save file...",
     saveWaitingFirstRead: "Waiting for the first save read...",
@@ -367,7 +390,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     settingsUpdateTitle: "Updates",
     settingsUpdateBtnCheck: "Check for updates",
     settingsUpdateChecking: "Checking for updates...",
-    settingsUpdateUpToDate: "TBH Companion is up to date (v{version}).",
+    settingsUpdateUpToDate: "UnBK - TBH Companion is up to date (v{version}).",
     settingsUpdateAvailable: "New version available (v{version})!",
     settingsUpdateError: "Failed to check for updates: {error}",
 
@@ -399,6 +422,28 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     soundOptionDigital: "Digital Chime",
     soundOptionMagic: "Glitter Magic",
     soundOptionElectric: "Electric Zap",
+
+    petsTitle: "Pets",
+    petsIntro:
+      "{unlocked} of {total} companions unlocked. Passive bonuses apply even when a pet is not equipped — the slot is cosmetic.",
+    petsCurrentPassive: "Current passive bonus",
+    petsNoPassives: "Unlock pets to gain passive bonuses.",
+    petsUnlockFarming: "Unlock by farming",
+    petsFarmingSubtitle: "{unlocked} of {total} unlocked · {kills} kills per target monster",
+    petsDlcSubtitle: "{unlocked} of {total} unlocked · purchased with the Supporter Pack",
+    petsEquipped: "Equipped",
+    petsUnlocked: "Unlocked",
+    petsInProgress: "In progress",
+    petsKillsRemaining: "{count} kills remaining",
+    petsUnlockDlc: "Unlock via {dlc}",
+    petsBestStages: "Best stages",
+    petsWhereToFind: "Where to find it",
+    petsWaitingSave: "Waiting for save data…",
+    petsKillsPerClear: "~{kills} kills/clear",
+    petsRunsToUnlock: "~{runs} more runs on this stage to unlock",
+
+    inventoryTitle: "Inventory",
+    inventoryWaitingSave: "Waiting for the save file... open the game so it writes a save.",
   },
   "pt-BR": {
     tabLive: "Tempo Real",
@@ -413,7 +458,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     btnMini: "Mini",
     loadingTab: "Carregando aba…",
     tabCrashed: "A aba de {tab} quebrou",
-    failedToStart: "TBH Companion falhou ao iniciar",
+    failedToStart: "UnBK - TBH Companion falhou ao iniciar",
 
     saveConnecting: "Conectando ao arquivo de save...",
     saveWaitingFirstRead: "Aguardando a primeira leitura do save...",
@@ -569,7 +614,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     settingsUpdateTitle: "Atualizações",
     settingsUpdateBtnCheck: "Verificar atualizações",
     settingsUpdateChecking: "Verificando atualizações...",
-    settingsUpdateUpToDate: "O TBH Companion está atualizado (v{version}).",
+    settingsUpdateUpToDate: "O UnBK - TBH Companion está atualizado (v{version}).",
     settingsUpdateAvailable: "Nova versão disponível (v{version})!",
     settingsUpdateError: "Falha ao verificar atualizações: {error}",
 
@@ -602,6 +647,28 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     soundOptionDigital: "Chime Digital",
     soundOptionMagic: "Magia Glitter",
     soundOptionElectric: "Zap Elétrico",
+
+    petsTitle: "Pets",
+    petsIntro:
+      "{unlocked} de {total} companheiros desbloqueados. Os bônus passivos se aplicam mesmo quando um pet não está equipado — o slot é cosmético.",
+    petsCurrentPassive: "Bônus passivo atual",
+    petsNoPassives: "Desbloqueie pets para ganhar bônus passivos.",
+    petsUnlockFarming: "Desbloquear farmando",
+    petsFarmingSubtitle: "{unlocked} de {total} desbloqueados · {kills} kills por monstro alvo",
+    petsDlcSubtitle: "{unlocked} de {total} desbloqueados · adquirido com o Supporter Pack",
+    petsEquipped: "Equipado",
+    petsUnlocked: "Desbloqueado",
+    petsInProgress: "Em progresso",
+    petsKillsRemaining: "{count} kills restantes",
+    petsUnlockDlc: "Desbloqueie via {dlc}",
+    petsBestStages: "Melhores fases",
+    petsWhereToFind: "Onde encontrar",
+    petsWaitingSave: "Aguardando dados do save…",
+    petsKillsPerClear: "~{kills} kills por limpeza",
+    petsRunsToUnlock: "~{runs} rodadas nesta fase para desbloquear",
+
+    inventoryTitle: "Inventário",
+    inventoryWaitingSave: "Aguardando arquivo de save... abra o jogo para que ele grave os dados.",
   },
 };
 

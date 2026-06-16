@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTbhContext } from "../context/tbhContext";
 import type {
   NotificationKindId,
   NotificationKindPreference,
@@ -19,6 +20,56 @@ const SOUND_OPTIONS: { value: NotificationSoundId; label: string }[] = [
   { value: "none", label: "None (silent)" },
 ];
 
+function translateKind(id: string, language: string, fallbackLabel: string, fallbackDesc: string) {
+  if (language === "pt-BR") {
+    if (id === "chestDrop") {
+      return {
+        label: "Drop de baú",
+        description: "Quando um chefe de fase rastreado dropa um baú (Player.log ou botão Dropei).",
+      };
+    }
+    if (id === "chestReady") {
+      return {
+        label: "Baú pronto",
+        description: "Quando o tempo de recarga de um baú rastreado termina.",
+      };
+    }
+    if (id === "heroLevelUp") {
+      return {
+        label: "Herói subiu de nível",
+        description: "Quando um herói sobe de nível no arquivo de save.",
+      };
+    }
+  }
+  return { label: fallbackLabel, description: fallbackDesc };
+}
+
+function translateSound(id: string, language: string, fallbackLabel: string) {
+  if (language === "pt-BR") {
+    const mappings: Record<string, string> = {
+      "soft-chime": "Chime suave",
+      "double-tap": "Toque duplo",
+      "wood-tick": "Tick de madeira",
+      "whisper-ping": "Ping sussurro",
+      "bright-pop": "Pop brilhante",
+      "clear-bell": "Sino límpido",
+      "soft-ding": "Ding suave",
+      "quick-rise": "Subida rápida",
+      "game-blip": "Game blip (Jogo)",
+      "arcade-tone": "Tom de arcade",
+      "crystal-chime": "Chime de cristal",
+      "happy-ping": "Ping feliz",
+      "magic-spark": "Faísca mágica",
+      "level-triumph": "Triunfo de nível",
+      "treasure-fanfare": "Fanfarra de tesouro",
+      "gentle-alert": "Alerta suave",
+      none: "Nenhum (silencioso)",
+    };
+    return mappings[id] ?? fallbackLabel;
+  }
+  return fallbackLabel;
+}
+
 export function NotificationKindRow({
   kindId,
   pref,
@@ -32,8 +83,11 @@ export function NotificationKindRow({
   saveBusy: boolean;
   onChange: (next: NotificationKindPreference) => void;
 }) {
+  const { language } = useTbhContext();
   const kind = NOTIFICATION_KIND_ENTRIES.find((k) => k.id === kindId)!;
   const [previewBusy, setPreviewBusy] = useState(false);
+
+  const localized = translateKind(kindId, language, kind.label, kind.description);
 
   async function onPreview() {
     if (typeof window.tbh?.previewNotificationSound !== "function") return;
@@ -50,10 +104,10 @@ export function NotificationKindRow({
   return (
     <div className="flex flex-col gap-2.5 rounded-lg border border-border bg-card/40 p-3">
       <div>
-        <p className="m-0 text-[13px] font-semibold text-fg">{kind.label}</p>
-        <p className="m-0 mt-0.5 text-xs text-muted">{kind.description}</p>
+        <p className="m-0 text-[13px] font-semibold text-fg">{localized.label}</p>
+        <p className="m-0 mt-0.5 text-xs text-muted">{localized.description}</p>
       </div>
-      <Field label="Enabled" checkbox>
+      <Field label={language === "pt-BR" ? "Ativado" : "Enabled"} checkbox>
         <input
           type="checkbox"
           checked={pref.enabled}
@@ -61,7 +115,7 @@ export function NotificationKindRow({
           onChange={(e) => onChange({ ...pref, enabled: e.target.checked })}
         />
       </Field>
-      <Field label="Sound">
+      <Field label={language === "pt-BR" ? "Som" : "Sound"}>
         <Select
           value={pref.sound}
           disabled={disabled || !pref.enabled || saveBusy}
@@ -69,7 +123,7 @@ export function NotificationKindRow({
         >
           {SOUND_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
-              {opt.label}
+              {translateSound(opt.value, language, opt.label)}
             </option>
           ))}
         </Select>
@@ -78,7 +132,13 @@ export function NotificationKindRow({
         disabled={disabled || !pref.enabled || pref.sound === "none" || previewBusy || saveBusy}
         onClick={() => void onPreview()}
       >
-        {previewBusy ? "Playing…" : "Preview sound"}
+        {previewBusy
+          ? language === "pt-BR"
+            ? "Tocando…"
+            : "Playing…"
+          : language === "pt-BR"
+            ? "Testar som"
+            : "Preview sound"}
       </Button>
     </div>
   );

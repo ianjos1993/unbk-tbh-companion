@@ -488,6 +488,8 @@ export interface BoxTimerState {
     stageBoss: number;
     actBoss: number;
     paused: boolean;
+    startTimeMs: number;
+    activeTimeMs: number;
   };
 }
 

@@ -10,9 +10,11 @@ export function TabHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="flex flex-col gap-1">
-      <h1 className="m-0 text-lg font-semibold">{title}</h1>
-      {intro ? <p className="m-0 text-[13px] leading-snug text-muted">{intro}</p> : null}
+    <header className="mb-1 flex flex-col gap-2">
+      <h1 className="app-page-title m-0">{title}</h1>
+      {intro ? (
+        <p className="m-0 max-w-2xl text-[13px] leading-relaxed text-muted">{intro}</p>
+      ) : null}
       {children}
     </header>
   );

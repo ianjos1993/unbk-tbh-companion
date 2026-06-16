@@ -35,7 +35,7 @@ const DEFAULTS: AppConfig = {
   notifyOnUpdateAvailable: true,
   notificationPrefs: DEFAULT_NOTIFICATION_PREFS,
   language: "en",
-  theme: "classic",
+  theme: "unbk",
 };
 
 type RawConfig = Partial<AppConfig> & { chestSoundVariant?: LegacyChestSoundVariant };

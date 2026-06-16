@@ -210,64 +210,141 @@ export function Offers() {
           : "Analyze which of your tradable items have the highest buy orders on the Steam Market. Useful for planning sales under the limit of 4 active listings at a time (with an 8h cooldown after selling)."}
       </p>
 
-      <div className="inv-cards" style={{ marginTop: "16px" }}>
-        <div className="stat">
-          <div className="stat-value" style={{ color: "var(--accent)" }}>
+      {/* ── Linha 1: Cards de resumo geral ── */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: "12px",
+          marginTop: "16px",
+        }}
+      >
+        <div
+          className="stat"
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "4px",
+            padding: "14px 16px",
+            background: "var(--card)",
+            border: "1px solid var(--border)",
+            borderRadius: "10px",
+          }}
+        >
+          <div
+            className="stat-value"
+            style={{ color: "var(--accent)", fontSize: "22px", fontWeight: "800" }}
+          >
             {formatMoney(totalValuation, currency)}
           </div>
-          <div className="stat-label">
+          <div
+            className="stat-label"
+            style={{
+              fontSize: "10px",
+              fontWeight: "700",
+              textTransform: "uppercase",
+              color: "var(--muted)",
+              letterSpacing: "0.05em",
+            }}
+          >
             {language === "pt-BR"
               ? "Valor de Liquidação Rápida Total"
               : "Total Quick Liquidation Value"}
           </div>
         </div>
-        <div className="stat">
-          <div className="stat-value">
-            {state.items.filter((item) => item.buyOrders.length > 0).length} / {state.items.length}
-          </div>
-          <div className="stat-label">
-            {language === "pt-BR" ? "Itens com Oferta de Compra" : "Items with Active Bids"}
-          </div>
-        </div>
+
         <div
           className="stat"
           style={{
-            gridColumn: "span 2",
             display: "flex",
             flexDirection: "column",
-            justifyContent: "center",
-            minHeight: "80px",
-            padding: "12px 16px",
+            gap: "4px",
+            padding: "14px 16px",
+            background: "var(--card)",
+            border: "1px solid var(--border)",
+            borderRadius: "10px",
           }}
         >
+          <div className="stat-value" style={{ fontSize: "22px", fontWeight: "800" }}>
+            {state.items.filter((item) => item.buyOrders.length > 0).length}{" "}
+            <span style={{ fontSize: "14px", color: "var(--muted)", fontWeight: "600" }}>
+              / {state.items.length}
+            </span>
+          </div>
           <div
             className="stat-label"
             style={{
-              fontWeight: "700",
-              marginBottom: "6px",
-              textTransform: "uppercase",
               fontSize: "10px",
+              fontWeight: "700",
+              textTransform: "uppercase",
               color: "var(--muted)",
-              width: "100%",
-              display: "flex",
-              justifyContent: "space-between",
+              letterSpacing: "0.05em",
             }}
           >
-            <span>
-              {language === "pt-BR"
-                ? "Melhores 4 Vendas Possíveis (Slots de Venda)"
-                : "Top 4 Best Possible Sales (Market Slots)"}
-            </span>
-            <span style={{ color: "var(--accent)", fontSize: "11px", fontWeight: "700" }}>
-              Total: {formatMoney(top4Total, currency)}
-            </span>
+            {language === "pt-BR" ? "Itens com Oferta de Compra" : "Items with Active Buy Orders"}
           </div>
+        </div>
+      </div>
+
+      {/* ── Linha 2: Card Top 4 Melhores Vendas ── */}
+      <div
+        style={{
+          marginTop: "12px",
+          padding: "16px 18px",
+          background: "var(--card)",
+          border: "1px solid var(--border)",
+          borderRadius: "10px",
+          borderLeft: "3px solid var(--accent)",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginBottom: "12px",
+          }}
+        >
+          <span
+            style={{
+              fontSize: "10px",
+              fontWeight: "700",
+              textTransform: "uppercase",
+              color: "var(--muted)",
+              letterSpacing: "0.05em",
+            }}
+          >
+            {language === "pt-BR"
+              ? "🏆 Melhores 4 Vendas Possíveis (Slots de Venda)"
+              : "🏆 Top 4 Best Possible Sales (Market Slots)"}
+          </span>
+          <span
+            style={{
+              color: "var(--accent)",
+              fontSize: "13px",
+              fontWeight: "800",
+              background: "rgba(255,122,26,0.08)",
+              padding: "2px 10px",
+              borderRadius: "999px",
+              border: "1px solid var(--border)",
+            }}
+          >
+            Total: {formatMoney(top4Total, currency)}
+          </span>
+        </div>
+
+        {top4Sales.length === 0 ? (
+          <span className="muted small" style={{ fontSize: "12px", color: "var(--muted)" }}>
+            {language === "pt-BR"
+              ? "Nenhuma oferta ativa de compra escaneada"
+              : "No active buy orders scanned"}
+          </span>
+        ) : (
           <div
             style={{
               display: "grid",
               gridTemplateColumns: "1fr 1fr",
-              gap: "6px 16px",
-              width: "100%",
+              gap: "8px 24px",
             }}
           >
             {top4Sales.map((sale, idx) => (
@@ -276,9 +353,13 @@ export function Offers() {
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
+                  alignItems: "center",
                   fontSize: "12px",
-                  borderBottom: "1px dashed var(--border)",
-                  paddingBottom: "2px",
+                  padding: "6px 10px",
+                  background: "var(--panel)",
+                  border: "1px solid var(--border)",
+                  borderRadius: "6px",
+                  gap: "8px",
                 }}
               >
                 <span
@@ -287,24 +368,29 @@ export function Offers() {
                     textOverflow: "ellipsis",
                     overflow: "hidden",
                     whiteSpace: "nowrap",
-                    maxWidth: "160px",
+                    color: "var(--fg)",
+                    flex: 1,
+                    minWidth: 0,
                   }}
                   title={sale.name}
                 >
-                  {idx + 1}. {sale.name}
+                  <span style={{ color: "var(--muted)", marginRight: "4px" }}>{idx + 1}.</span>
+                  {sale.name}
                 </span>
-                <span style={{ color: "var(--accent)", fontWeight: "700" }}>{sale.priceRaw}</span>
+                <span
+                  style={{
+                    color: "var(--accent)",
+                    fontWeight: "800",
+                    flexShrink: 0,
+                    fontSize: "13px",
+                  }}
+                >
+                  {sale.priceRaw}
+                </span>
               </div>
             ))}
-            {top4Sales.length === 0 && (
-              <span className="muted small" style={{ gridColumn: "span 2" }}>
-                {language === "pt-BR"
-                  ? "Nenhuma oferta ativa de compra escaneada"
-                  : "No active buy orders scanned"}
-              </span>
-            )}
           </div>
-        </div>
+        )}
       </div>
 
       <div
@@ -387,7 +473,17 @@ export function Offers() {
 
         {!isScanning ? (
           <>
-            <button type="button" className="btn primary" onClick={() => void onScan(false)}>
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => void onScan(false)}
+              style={{
+                borderRadius: "999px",
+                fontWeight: "800",
+                color: "#0d0a07",
+                padding: "8px 20px",
+              }}
+            >
               {language === "pt-BR" ? "Escanear ofertas" : "Scan buy orders"}
             </button>
             <button type="button" className="btn" onClick={() => void onScan(true)}>
@@ -483,7 +579,23 @@ export function Offers() {
               >
                 <div>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    <h3 style={{ margin: 0, fontSize: "15px", fontWeight: "600" }}>{item.name}</h3>
+                    <h3 style={{ margin: 0, fontSize: "15px", fontWeight: "600" }}>
+                      {item.marketHashName ? (
+                        <a
+                          href={`https://steamcommunity.com/market/listings/3678970/${encodeURIComponent(item.marketHashName)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="hover:text-accent hover:underline text-inherit no-underline"
+                          title={
+                            language === "pt-BR" ? "Abrir no Mercado Steam" : "Open on Steam Market"
+                          }
+                        >
+                          {item.name}
+                        </a>
+                      ) : (
+                        item.name
+                      )}
+                    </h3>
                     <span
                       className={`badge ${item.grade.toLowerCase()}`}
                       style={{

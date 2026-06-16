@@ -1,8 +1,8 @@
 {
   "name": "tbh-companion",
-  "version": "1.0.1",
+  "version": "1.0.4",
   "description": "TBH: Task Bar Hero companion - live XP/gold tracking and inventory valuation.",
-  "author": "lucasfevi",
+  "author": "lucasfevi & Andyz0x",
   "license": "MIT",
   "main": "./out/main/index.js",
   "scripts": {
@@ -33,7 +33,7 @@
     "publish": {
       "provider": "github",
       "owner": "ianjos1993",
-      "repo": "tbh-companion"
+      "repo": "unbk-tbh-companion"
     },
     "files": [
       "out/**/*",
@@ -60,7 +60,8 @@
     "nsis": {
       "oneClick": false,
       "perMachine": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "unbk-tbh-companion-setup-${version}.${ext}"
     }
   },
   "devDependencies": {

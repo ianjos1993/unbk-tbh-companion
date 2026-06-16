@@ -19,15 +19,18 @@ export function fmtDuration(seconds: number): string {
   return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
-export function fmtAgo(seconds: number | null): string {
-  if (seconds === null) return "never";
-  return `${fmtDuration(seconds)} ago`;
+export function fmtAgo(seconds: number | null, lang?: string): string {
+  if (seconds === null) return lang === "pt-BR" ? "nunca" : "never";
+  return lang === "pt-BR" ? `${fmtDuration(seconds)} atrás` : `${fmtDuration(seconds)} ago`;
 }
 
 /** Live tab: last XP change, or reassurance when connected but the game has not saved XP yet. */
-export function fmtXpUpdated(seconds: number | null): string {
-  if (seconds === null) return "Waiting for game save…";
-  return `XP updated ${fmtAgo(seconds)}`;
+export function fmtXpUpdated(seconds: number | null, lang?: string): string {
+  if (seconds === null)
+    return lang === "pt-BR" ? "Aguardando save do jogo…" : "Waiting for game save…";
+  return lang === "pt-BR"
+    ? `XP atualizado ${fmtAgo(seconds, lang)}`
+    : `XP updated ${fmtAgo(seconds, lang)}`;
 }
 
 export function fmtClock(epochSeconds: number): string {

@@ -5,7 +5,7 @@ export function HintBanner({ children, className }: { children: ReactNode; class
   return (
     <div
       className={cn(
-        "rounded-md border border-border border-l-[3px] border-l-gold bg-card px-3 py-2 text-[13px]",
+        "app-hint-banner rounded-2xl border border-border/50 border-l-[3px] border-l-gold bg-card/80 px-4 py-3 text-[13px] leading-relaxed shadow-[var(--shadow-card)] backdrop-blur-sm",
         className,
       )}
     >

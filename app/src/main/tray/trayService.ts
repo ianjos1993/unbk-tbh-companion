@@ -18,7 +18,7 @@ export function createTray(services: AppServices): Tray {
   if (tray && !tray.isDestroyed()) return tray;
 
   tray = new Tray(trayImage());
-  tray.setToolTip("TBH Companion");
+  tray.setToolTip("UnBK - TBH Companion");
 
   const menu = Menu.buildFromTemplate([
     {

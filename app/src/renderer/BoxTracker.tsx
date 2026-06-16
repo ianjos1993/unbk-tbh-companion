@@ -4,7 +4,6 @@ import { stageName } from "../core/stages";
 import type { BoxTimerCatalogEntry, BoxTimerRow } from "../../shared/types";
 import { useTbhContext } from "./context/tbhContext";
 import { t, type Language } from "../core/i18n";
-import { playTimerReadySound, playTimerDropSound } from "./lib/audioEffects";
 
 const PRESETS: { label: string; levels: number[] }[] = [
   { label: "Starter", levels: [1, 2, 3, 4, 5, 6, 7] },
@@ -52,6 +51,33 @@ function fmtFarmingTime(seconds: number): string {
   const remM = m % 60;
   return `${h}h ${remM}m`;
 }
+
+function fmtStopwatch(seconds: number): string {
+  if (seconds < 0) seconds = 0;
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  const mm = String(m).padStart(2, "0");
+  const ss = String(s).padStart(2, "0");
+  if (h > 0) {
+    const hh = String(h).padStart(2, "0");
+    return `${hh}:${mm}:${ss}`;
+  }
+  return `${mm}:${ss}`;
+}
+
+const GRADE_ORDER: Record<string, number> = {
+  COMMON: 1,
+  UNCOMMON: 2,
+  RARE: 3,
+  LEGENDARY: 4,
+  IMMORTAL: 5,
+  ARCANA: 6,
+  BEYOND: 7,
+  CELESTIAL: 8,
+  DIVINE: 9,
+  COSMIC: 10,
+};
 
 function BoxTimerCard({ row, language }: { row: BoxTimerRow; language: Language }) {
   const rowClass = [
@@ -148,34 +174,11 @@ function BoxTimerCard({ row, language }: { row: BoxTimerRow; language: Language 
 
 export function BoxTracker() {
   const state = useBoxTimers();
-  const { language, theme, config } = useTbhContext();
+  const { language, theme } = useTbhContext();
   const prevState = useRef<typeof state>(null);
-
-  const [soundEnabled, setSoundEnabled] = useState(() => {
-    const saved = localStorage.getItem("tbh_box_tracker_sound");
-    return saved !== "false";
-  });
-
-  const [volume, setVolume] = useState(() => {
-    const saved = localStorage.getItem("tbh_box_tracker_volume");
-    return saved !== null ? Number(saved) : 0.5;
-  });
 
   const [flashType, setFlashType] = useState<"red" | "green" | null>(null);
   const flashTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-  const toggleSound = () => {
-    setSoundEnabled((prev) => {
-      const next = !prev;
-      localStorage.setItem("tbh_box_tracker_sound", String(next));
-      return next;
-    });
-  };
-
-  const updateVolume = (val: number) => {
-    setVolume(val);
-    localStorage.setItem("tbh_box_tracker_volume", String(val));
-  };
 
   const triggerFlash = (type: "red" | "green") => {
     if (flashTimeoutRef.current) clearTimeout(flashTimeoutRef.current);
@@ -195,13 +198,6 @@ export function BoxTracker() {
         return prevRow && prevRow.status === "cooldown" && row.status === "ready";
       });
       if (becameReady) {
-        if (soundEnabled) {
-          void playTimerReadySound(
-            config?.boxTimerReadySound ?? "classic",
-            volume,
-            config?.boxTimerAudioDevice ?? "default",
-          );
-        }
         triggerFlash("green");
       }
 
@@ -210,18 +206,11 @@ export function BoxTracker() {
         return prevRow && prevRow.status === "ready" && row.status === "cooldown";
       });
       if (droppedRows.length > 0) {
-        if (soundEnabled) {
-          void playTimerDropSound(
-            config?.boxTimerDropSound ?? "classic",
-            volume,
-            config?.boxTimerAudioDevice ?? "default",
-          );
-        }
         triggerFlash("red");
       }
     }
     prevState.current = state;
-  }, [state, soundEnabled, volume, config]);
+  }, [state]);
 
   if (!state) {
     return (
@@ -265,46 +254,29 @@ export function BoxTracker() {
 
   const { sessionDrops } = state;
 
+  const formattedStart = sessionDrops.startTimeMs
+    ? new Date(sessionDrops.startTimeMs).toLocaleTimeString(
+        language === "pt-BR" ? "pt-BR" : "en-US",
+        {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        },
+      )
+    : "—";
+
+  const formattedActive = sessionDrops.activeTimeMs
+    ? fmtStopwatch(Math.floor(sessionDrops.activeTimeMs / 1000))
+    : "00:00";
+
   return (
     <div className={`box-tracker theme-${theme}`}>
       {flashType && <div className={`window-flash flash-${flashType}`} />}
-      <div className="overlay-bar box-tracker-bar">
-        <span className="overlay-title drag-handle">{t(language, "boxTrackerTitle")}</span>
-        <div className="overlay-actions no-drag">
-          <div className="volume-control-wrap">
-            <button
-              type="button"
-              className="icon-btn"
-              title={
-                soundEnabled
-                  ? language === "pt-BR"
-                    ? "Desativar som"
-                    : "Mute sound"
-                  : language === "pt-BR"
-                    ? "Ativar som"
-                    : "Unmute sound"
-              }
-              onClick={toggleSound}
-            >
-              {soundEnabled ? "\ud83d\udd0a" : "\ud83d\udd07"}
-            </button>
-            {soundEnabled && (
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.05"
-                value={volume}
-                onChange={(e) => updateVolume(Number(e.target.value))}
-                className="volume-slider"
-                title={
-                  language === "pt-BR"
-                    ? `Volume: ${Math.round(volume * 100)}%`
-                    : `Volume: ${Math.round(volume * 100)}%`
-                }
-              />
-            )}
-          </div>
+      <div className="overlay-bar box-tracker-bar flex items-center justify-between w-full">
+        <span className="overlay-title drag-handle font-semibold text-sm">
+          {t(language, "boxTrackerTitle")}
+        </span>
+        <div className="overlay-actions no-drag flex items-center gap-1">
           <button
             type="button"
             className="icon-btn"
@@ -373,6 +345,28 @@ export function BoxTracker() {
           </div>
         </summary>
         <div className="session-drops-body">
+          <div
+            className="session-timer-info"
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              marginBottom: "8px",
+              paddingBottom: "6px",
+              borderBottom: "1px solid var(--border)",
+              fontSize: "11px",
+              color: "var(--muted)",
+            }}
+          >
+            <span>
+              {language === "pt-BR" ? `Início: ${formattedStart}` : `Start: ${formattedStart}`}
+            </span>
+            <span>
+              {language === "pt-BR"
+                ? `Tempo Ativo: ${formattedActive}`
+                : `Active Time: ${formattedActive}`}
+            </span>
+          </div>
+
           {sessionDrops.total === 0 ? (
             <p className="muted small session-empty-msg">
               {language === "pt-BR"
@@ -403,7 +397,11 @@ export function BoxTracker() {
                 .sort((a, b) => {
                   const [lvA, gradeA] = a[0].split("_");
                   const [lvB, gradeB] = b[0].split("_");
-                  return Number(lvA) - Number(lvB) || gradeA.localeCompare(gradeB);
+                  const lvDiff = Number(lvA) - Number(lvB);
+                  if (lvDiff !== 0) return lvDiff;
+                  const orderA = GRADE_ORDER[gradeA] ?? 99;
+                  const orderB = GRADE_ORDER[gradeB] ?? 99;
+                  return orderA - orderB;
                 })
                 .map(([key, count]) => {
                   const [lv, grade] = key.split("_");

@@ -1,36 +1,49 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #0f1117;
-  --color-panel: #171a23;
-  --color-card: #1d212c;
-  --color-border: #2a2f3d;
-  --color-fg: #e8eaf0;
-  --color-muted: #8b93a7;
-  --color-accent: #5ad17a;
-  --color-accent-fg: #0c0f14;
-  --color-danger: #d15a5a;
-  --color-danger-fg: #f0a0a0;
-  --color-gold: #e8c45a;
-  --color-status-info: #5a9fd1;
-  --color-status-info-border: #3a6a8a;
-  --color-status-success: #6fcf97;
-  --color-status-success-border: #3d6b52;
-  --color-status-danger: #c94a4a;
-  --color-status-muted: #9aa3b5;
-  --color-ideal: #4aa3ff;
-  --font-sans: "Segoe UI", system-ui, sans-serif;
+  --color-bg: #050508;
+  --color-panel: #0f0f18;
+  --color-card: #161622;
+  --color-border: #2a2a3d;
+  --color-fg: #f4f4fa;
+  --color-muted: #7a7a96;
+  --color-accent: #a855f7;
+  --color-accent-fg: #faf5ff;
+  --color-danger: #fb7185;
+  --color-danger-fg: #ffe4e6;
+  --color-gold: #fbbf24;
+  --color-status-info: #38bdf8;
+  --color-status-info-border: #0284c7;
+  --color-status-success: #4ade80;
+  --color-status-success-border: #16a34a;
+  --color-status-danger: #f43f5e;
+  --color-status-muted: #64748b;
+  --color-ideal: #818cf8;
+  --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Code", "Consolas", "Courier New", monospace;
 }
 
 :root {
-  --bg: #0f1117;
-  --panel: #171a23;
-  --card: #1d212c;
-  --border: #2a2f3d;
-  --fg: #e8eaf0;
-  --muted: #8b93a7;
-  --accent: #5ad17a;
-  --gold: #e8c45a;
+  --bg: #050508;
+  --panel: #0f0f18;
+  --card: #161622;
+  --border: #2a2a3d;
+  --fg: #f4f4fa;
+  --muted: #7a7a96;
+  --accent: #a855f7;
+  --accent-secondary: #6366f1;
+  --gold: #fbbf24;
+  --glow-accent: rgba(168, 85, 247, 0.35);
+  --glow-info: rgba(56, 189, 248, 0.2);
+  --gradient-brand: linear-gradient(135deg, #a855f7 0%, #6366f1 50%, #38bdf8 100%);
+  --gradient-surface: linear-gradient(
+    160deg,
+    rgba(168, 85, 247, 0.08) 0%,
+    rgba(99, 102, 241, 0.04) 100%
+  );
+  --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 8px 32px rgba(0, 0, 0, 0.45);
+  --shadow-elevated: 0 16px 48px rgba(0, 0, 0, 0.55);
+  --sidebar-width: 188px;
 }
 
 @layer base {
@@ -47,11 +60,225 @@
   body {
     background-color: var(--bg);
     color: var(--fg);
-    @apply font-sans text-sm select-none;
+    @apply font-sans text-sm select-none antialiased;
+    background-image:
+      radial-gradient(ellipse 70% 50% at 15% 0%, rgba(168, 85, 247, 0.12), transparent),
+      radial-gradient(ellipse 50% 40% at 85% 10%, rgba(99, 102, 241, 0.1), transparent),
+      radial-gradient(ellipse 60% 30% at 50% 100%, rgba(56, 189, 248, 0.06), transparent);
+    background-attachment: fixed;
   }
 }
 
-/* Electron frameless window drag regions (Mini overlay + box tracker). */
+/* --- App shell (sidebar layout) --- */
+.app-sidebar {
+  background: linear-gradient(180deg, #12121c 0%, #0a0a12 100%);
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
+}
+
+.app-sidebar-brand {
+  border-bottom: 1px solid var(--border);
+}
+
+.app-sidebar-logo {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  background: var(--gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.app-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.app-nav-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--fg);
+}
+
+.app-nav-item-active {
+  background: rgba(168, 85, 247, 0.14);
+  color: var(--fg);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.app-nav-icon {
+  display: flex;
+  shrink: 0;
+  width: 20px;
+  height: 20px;
+  opacity: 0.85;
+}
+
+.app-nav-item-active .app-nav-icon {
+  color: var(--accent);
+  opacity: 1;
+}
+
+.app-nav-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.app-sidebar-tools {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+.app-sidebar-tools-label {
+  margin: 0 0 6px 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+.app-tool-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 7px 10px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
+}
+
+.app-tool-btn:hover {
+  border-color: var(--accent);
+  border-style: solid;
+  color: var(--fg);
+  background: rgba(168, 85, 247, 0.08);
+}
+
+.app-sidebar-footer {
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.app-sidebar-footer a {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.app-sidebar-footer a:hover {
+  color: var(--accent);
+}
+
+.app-content-shell {
+  padding: 20px 22px 24px;
+  min-height: 100%;
+}
+
+.app-main {
+  background: transparent;
+}
+
+.app-loading-pulse {
+  animation: pulse-soft 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* --- Status bar (content area top) --- */
+.app-status-bar {
+  background: rgba(15, 15, 24, 0.85);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+
+.app-status-bar-idle {
+  color: var(--gold);
+}
+
+.app-page-title {
+  font-size: 1.625rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  background: var(--gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.app-btn-primary {
+  background: var(--gradient-brand);
+  box-shadow: 0 0 20px var(--glow-accent);
+}
+
+.app-btn-primary:hover {
+  filter: brightness(1.1);
+}
+
+.app-btn-primary:active {
+  filter: brightness(0.95);
+}
+
+.app-card {
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.app-hero-card {
+  border-color: rgba(168, 85, 247, 0.2);
+  background: linear-gradient(145deg, rgba(22, 22, 34, 0.95) 0%, rgba(15, 15, 24, 0.98) 100%);
+}
+
+.app-stat-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.app-stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gradient-brand);
+  opacity: 0.5;
+}
 .overlay {
   -webkit-app-region: drag;
   box-sizing: border-box;
@@ -76,6 +303,9 @@
   padding: 8px;
   gap: 8px;
   background: var(--bg);
+  background-image:
+    radial-gradient(ellipse 80% 40% at 50% 0%, rgba(74, 222, 128, 0.06), transparent),
+    radial-gradient(ellipse 50% 30% at 100% 100%, rgba(56, 189, 248, 0.04), transparent);
   border: 1px solid var(--border);
   position: relative;
   overflow: hidden;
@@ -400,9 +630,11 @@
 .box-row {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 8px 10px;
   border-left-width: 3px;
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.15s ease;
 }
 
 .box-row-ready {
@@ -513,6 +745,37 @@
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   color: #5a9fd1;
+}
+
+/* --- Progress Bar --- */
+.progress-bar {
+  height: 10px;
+  background: var(--panel);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-bar.compact {
+  height: 6px;
+  margin: 6px 0;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.progress-fill.gray {
+  background: #9aa3b5;
+}
+
+.progress-fill.blue {
+  background: #5a9fd1;
+}
+
+.progress-fill.red {
+  background: #c94a4a;
 }
 
 /* --- Route Timer --- */
@@ -727,21 +990,44 @@
 
 /* --- UnBK Guild Theme --- */
 .theme-unbk {
-  --bg: #0c0b0a;
-  --panel: #141211;
-  --card: #1c1917;
-  --border: #2e2824;
-  --fg: #f5f4f2;
-  --muted: #8c837c;
-  --accent: #ff901a;
-  --gold: #ffa847;
+  --bg: #0a0806;
+  --panel: #141008;
+  --card: #1c140c;
+  --border: #3d2810;
+  --fg: #faf6f0;
+  --muted: #a08870;
+  --accent: #f97316;
+  --accent-secondary: #ea580c;
+  --gold: #fcd34d;
+  --glow-accent: rgba(249, 115, 22, 0.35);
+  --glow-info: rgba(56, 189, 248, 0.15);
+  --gradient-brand: linear-gradient(135deg, #f97316 0%, #ea580c 50%, #fbbf24 100%);
+
+  --color-bg: #0a0806;
+  --color-panel: #141008;
+  --color-card: #1c140c;
+  --color-border: #3d2810;
+  --color-fg: #faf6f0;
+  --color-muted: #a08870;
+  --color-accent: #f97316;
+  --color-accent-fg: #1a0a00;
+  --color-gold: #fcd34d;
+}
+
+.theme-unbk .app-nav-item-active {
+  background: rgba(249, 115, 22, 0.14);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.theme-unbk .app-hero-card {
+  border-color: rgba(249, 115, 22, 0.25);
 }
 
 /* Specific button styles for UnBK theme */
 .theme-unbk .btn.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #0c0b0a;
+  color: #0d0a07;
 }
 
 .theme-unbk .tab.active {
@@ -775,11 +1061,11 @@
   text-align: center;
   max-width: 600px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 24px;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card), var(--shadow-elevated);
 }
 
 .credits-logo {
@@ -831,23 +1117,49 @@
 
 /* --- App Footer --- */
 .app-footer {
-  background: var(--panel);
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.15));
   border-top: 1px solid var(--border);
-  padding: 8px 16px;
+  padding: 10px 16px;
   text-align: center;
   font-size: 11px;
   color: var(--muted);
+  letter-spacing: 0.01em;
 }
 
 .app-footer a {
   color: var(--muted);
   text-decoration: none;
   font-weight: 600;
-  transition: color 0.2s ease;
+  transition: color 0.15s ease;
 }
 
 .app-footer a:hover {
   color: var(--accent);
+}
+
+.app-footer .footer-discord {
+  color: var(--accent);
+  opacity: 0.85;
+}
+
+.app-footer .footer-discord:hover {
+  opacity: 1;
+}
+
+@keyframes status-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+}
+
+.status-dot-pulse {
+  animation: status-pulse 2s ease-in-out infinite;
 }
 
 /* --- Inventory refresh row --- */

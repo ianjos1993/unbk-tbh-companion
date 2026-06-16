@@ -10,7 +10,7 @@ export function DataList({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-lg border border-border",
+        "overflow-hidden rounded-xl border border-border/80 shadow-[var(--shadow-card)]",
         scrollable && "overflow-y-auto",
         className,
       )}
@@ -31,7 +31,13 @@ export function DataListRow({
   className?: string;
 }) {
   return (
-    <div className={cn("px-3 py-2 text-[13px]", index % 2 === 0 && "bg-panel", className)}>
+    <div
+      className={cn(
+        "px-3 py-2 text-[13px] transition-colors",
+        index % 2 === 0 && "bg-panel/60",
+        className,
+      )}
+    >
       {children}
     </div>
   );

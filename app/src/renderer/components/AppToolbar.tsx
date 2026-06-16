@@ -1,4 +1,5 @@
 import { ToolbarButton } from "./ui/ToolbarButton";
+import { useTbhContext } from "../context/tbhContext";
 
 function MiniOverlayIcon() {
   return (
@@ -44,18 +45,27 @@ function BoxTrackerIcon() {
 }
 
 export function AppToolbar() {
+  const { language } = useTbhContext();
+
   return (
     <div className="flex shrink-0 gap-1 pb-1.5" role="toolbar" aria-label="Overlays">
-      <ToolbarButton title="Open mini stats overlay" onClick={() => window.tbh.openOverlay()}>
+      <ToolbarButton
+        title={language === "pt-BR" ? "Abrir mini overlay de stats" : "Open mini stats overlay"}
+        onClick={() => window.tbh.openOverlay()}
+      >
         <MiniOverlayIcon />
         Mini
       </ToolbarButton>
       <ToolbarButton
-        title="Open Stage boss chest tracker"
+        title={
+          language === "pt-BR"
+            ? "Abrir rastreador de drops de baús"
+            : "Open Stage boss chest tracker"
+        }
         onClick={() => window.tbh.openBoxTracker()}
       >
         <BoxTrackerIcon />
-        Boss chests
+        {language === "pt-BR" ? "Drop de Baús" : "Boss chests"}
       </ToolbarButton>
     </div>
   );

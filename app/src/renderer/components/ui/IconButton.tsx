@@ -17,7 +17,7 @@ export function IconButton({
     <button
       type={type}
       className={cn(
-        "cursor-pointer rounded border-none bg-transparent px-1 py-0 text-[13px] leading-none text-muted hover:bg-card hover:text-fg",
+        "cursor-pointer rounded-md border-none bg-transparent px-1.5 py-0.5 text-[13px] leading-none text-muted transition-colors duration-150 hover:bg-card/80 hover:text-fg",
         edge === "start" && "-ml-1",
         edge === "end" && "-mr-1",
         className,

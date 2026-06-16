@@ -18,7 +18,6 @@ import { TabHeader } from "../components/ui/TabHeader";
 import { TabPage } from "../components/ui/TabPage";
 import { useTbhContext } from "../context/tbhContext";
 import { t } from "../../core/i18n";
-import { playTimerReadySound, playTimerDropSound } from "../lib/audioEffects";
 
 const CLEAR_ACTIONS: {
   target: AppDataClearTarget;
@@ -72,6 +71,7 @@ function CacheActionRow({
   variant = "default",
   disabled,
   busy,
+  language,
   onClear,
 }: {
   title: string;
@@ -80,6 +80,7 @@ function CacheActionRow({
   variant?: "default" | "danger";
   disabled?: boolean;
   busy?: boolean;
+  language: string;
   onClear: () => void;
 }) {
   return (
@@ -90,7 +91,13 @@ function CacheActionRow({
         {missingHint ? <span className="text-xs text-muted">{missingHint}</span> : null}
       </div>
       <Button variant={variant} className="shrink-0" disabled={disabled} onClick={onClear}>
-        {busy ? "Clearing…" : "Clear"}
+        {busy
+          ? language === "pt-BR"
+            ? "Limpando…"
+            : "Clearing…"
+          : language === "pt-BR"
+            ? "Limpar"
+            : "Clear"}
       </Button>
     </Card>
   );
@@ -106,27 +113,6 @@ export function Settings() {
   const [browseBusy, setBrowseBusy] = useState(false);
   const [clearBusy, setClearBusy] = useState<AppDataClearTarget | null>(null);
   const [clearLogsBusy, setClearLogsBusy] = useState(false);
-  const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
-
-  useEffect(() => {
-    async function loadDevices() {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        for (const track of stream.getTracks()) {
-          track.stop();
-        }
-      } catch (e) {
-        console.warn("getUserMedia failed", e);
-      }
-      try {
-        const devList = await navigator.mediaDevices.enumerateDevices();
-        setDevices(devList.filter((d) => d.kind === "audiooutput"));
-      } catch (e) {
-        console.error("enumerateDevices failed", e);
-      }
-    }
-    void loadDevices();
-  }, []);
 
   async function refreshDataPaths(): Promise<void> {
     if (typeof window.tbh?.getDataPaths !== "function") return;
@@ -187,7 +173,7 @@ export function Settings() {
   if (loadError) {
     return (
       <div className="flex flex-col gap-1.5">
-        <h1 className="m-0 text-lg font-semibold">Settings</h1>
+        <h1 className="m-0 text-lg font-semibold">{t(language, "tabSettings")}</h1>
         <p className="m-0 text-muted">{loadError}</p>
       </div>
     );
@@ -196,8 +182,8 @@ export function Settings() {
   if (!cfg) {
     return (
       <div className="flex flex-col gap-1.5">
-        <h1 className="m-0 text-lg font-semibold">Settings</h1>
-        <p className="m-0 text-muted">Loading...</p>
+        <h1 className="m-0 text-lg font-semibold">{t(language, "tabSettings")}</h1>
+        <p className="m-0 text-muted">{t(language, "loadingText")}</p>
       </div>
     );
   }
@@ -530,105 +516,6 @@ export function Settings() {
           </div>
         </Section>
 
-        <Section
-          title={
-            language === "pt-BR"
-              ? "Alertas Sonoros do Rastreador de Baús"
-              : "Box Tracker Sound Alerts"
-          }
-        >
-          <div className="flex flex-col gap-3">
-            <Field label={t(language, "boxTimerReadySoundLabel")}>
-              <div className="flex gap-2 w-full">
-                <Select
-                  value={cfg.boxTimerReadySound ?? "classic"}
-                  disabled={saveBusy}
-                  onChange={(e) => void savePartial({ boxTimerReadySound: e.target.value })}
-                  style={{ flex: 1 }}
-                >
-                  <option value="classic">{t(language, "soundOptionClassic")}</option>
-                  <option value="beep">{t(language, "soundOptionBeep")}</option>
-                  <option value="retro">{t(language, "soundOptionRetro")}</option>
-                  <option value="alarm">{t(language, "soundOptionAlarm")}</option>
-                  <option value="laser">{t(language, "soundOptionLaser")}</option>
-                  <option value="bubble">{t(language, "soundOptionBubble")}</option>
-                  <option value="digital">{t(language, "soundOptionDigital")}</option>
-                  <option value="magic">{t(language, "soundOptionMagic")}</option>
-                  <option value="electric">{t(language, "soundOptionElectric")}</option>
-                  <option value="none">{t(language, "soundOptionNone")}</option>
-                </Select>
-                <Button
-                  disabled={cfg.boxTimerReadySound === "none"}
-                  onClick={() =>
-                    playTimerReadySound(
-                      cfg.boxTimerReadySound ?? "classic",
-                      0.5,
-                      cfg.boxTimerAudioDevice ?? "default",
-                    )
-                  }
-                  style={{ minWidth: "40px" }}
-                >
-                  ▶
-                </Button>
-              </div>
-            </Field>
-
-            <Field label={t(language, "boxTimerDropSoundLabel")}>
-              <div className="flex gap-2 w-full">
-                <Select
-                  value={cfg.boxTimerDropSound ?? "classic"}
-                  disabled={saveBusy}
-                  onChange={(e) => void savePartial({ boxTimerDropSound: e.target.value })}
-                  style={{ flex: 1 }}
-                >
-                  <option value="classic">{t(language, "soundOptionClassic")}</option>
-                  <option value="beep">{t(language, "soundOptionBeep")}</option>
-                  <option value="retro">{t(language, "soundOptionRetro")}</option>
-                  <option value="alarm">{t(language, "soundOptionAlarm")}</option>
-                  <option value="laser">{t(language, "soundOptionLaser")}</option>
-                  <option value="bubble">{t(language, "soundOptionBubble")}</option>
-                  <option value="digital">{t(language, "soundOptionDigital")}</option>
-                  <option value="magic">{t(language, "soundOptionMagic")}</option>
-                  <option value="electric">{t(language, "soundOptionElectric")}</option>
-                  <option value="none">{t(language, "soundOptionNone")}</option>
-                </Select>
-                <Button
-                  disabled={cfg.boxTimerDropSound === "none"}
-                  onClick={() =>
-                    playTimerDropSound(
-                      cfg.boxTimerDropSound ?? "classic",
-                      0.5,
-                      cfg.boxTimerAudioDevice ?? "default",
-                    )
-                  }
-                  style={{ minWidth: "40px" }}
-                >
-                  ▶
-                </Button>
-              </div>
-            </Field>
-
-            <Field
-              label={language === "pt-BR" ? "Dispositivo de Saída de Áudio" : "Audio Output Device"}
-            >
-              <Select
-                value={cfg.boxTimerAudioDevice ?? "default"}
-                disabled={saveBusy}
-                onChange={(e) => void savePartial({ boxTimerAudioDevice: e.target.value })}
-              >
-                <option value="default">
-                  {language === "pt-BR" ? "Padrão do Sistema" : "System Default"}
-                </option>
-                {devices.map((d) => (
-                  <option key={d.deviceId} value={d.deviceId}>
-                    {d.label || `Device (${d.deviceId.slice(0, 5)}...)`}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-          </div>
-        </Section>
-
         <Section title={language === "pt-BR" ? "Janela e Bandeja" : "Window & tray"}>
           <div className="flex flex-col gap-3">
             <Field label={t(language, "keepWindowTopmostLabel")} checkbox>
@@ -641,8 +528,8 @@ export function Settings() {
             </Field>
             <p className="m-0 text-xs text-muted">
               {language === "pt-BR"
-                ? "Fechar a janela principal mantém o TBH Companion rodando na bandeja do sistema. Use Sair no menu da bandeja para fechar completamente."
-                : "Closing the main window keeps TBH Companion running in the system tray. Use Quit from the tray menu to exit fully."}
+                ? "Fechar a janela principal mantém o UnBK - TBH Companion rodando na bandeja do sistema. Use Sair no menu da bandeja para fechar completamente."
+                : "Closing the main window keeps UnBK - TBH Companion running in the system tray. Use Quit from the tray menu to exit fully."}
             </p>
           </div>
         </Section>
@@ -684,6 +571,7 @@ export function Settings() {
                 !dataPaths?.entries.find((e) => e.id === "diagnostic-log")?.exists
               }
               busy={clearLogsBusy}
+              language={language}
               onClear={() => void onClearDiagnosticLogs()}
             />
           </Section>
@@ -759,6 +647,7 @@ export function Settings() {
                       variant={isDanger ? "danger" : "default"}
                       disabled={Boolean(clearBusy) || !hasData}
                       busy={isBusy}
+                      language={language}
                       onClear={() => void onClearCache(action.target, confirm)}
                     />
                   </li>

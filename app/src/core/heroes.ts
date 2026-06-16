@@ -10,6 +10,18 @@ export const HERO_NAMES: Record<string, string> = {
   "601": "Slayer",
 };
 
-export function heroName(key: string): string {
-  return HERO_NAMES[String(key)] ?? String(key);
+export function heroName(key: string, lang?: string): string {
+  const name = HERO_NAMES[String(key)] ?? String(key);
+  if (lang === "pt-BR") {
+    const mappings: Record<string, string> = {
+      Knight: "Cavaleiro",
+      Ranger: "Explorador",
+      Sorcerer: "Feiticeiro",
+      Priest: "Sacerdote",
+      Hunter: "Caçador",
+      Slayer: "Matador",
+    };
+    return mappings[name] ?? name;
+  }
+  return name;
 }

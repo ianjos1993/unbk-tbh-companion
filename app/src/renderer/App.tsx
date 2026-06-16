@@ -1,9 +1,9 @@
 import { lazy, Suspense, useState } from "react";
 import { ErrorBoundary } from "./lib/ErrorBoundary";
-import { AppTabBar, type TabId } from "./components/AppTabBar";
+import { AppSidebar } from "./components/AppSidebar";
+import type { TabId } from "./components/AppTabBar";
 import { SaveStatusBar } from "./components/SaveStatusBar";
 import { useTbhContext } from "./context/tbhContext";
-import { version } from "../../package.json";
 
 const Live = lazy(() => import("./tabs/Live").then((m) => ({ default: m.Live })));
 const Inventory = lazy(() => import("./tabs/Inventory").then((m) => ({ default: m.Inventory })));
@@ -16,8 +16,9 @@ const About = lazy(() => import("./tabs/About").then((m) => ({ default: m.About 
 
 function TabFallback() {
   return (
-    <div className="flex flex-col gap-1.5">
-      <p className="m-0 text-muted">Loading tab…</p>
+    <div className="app-loading-pulse flex flex-col gap-2 p-6">
+      <div className="h-3 w-32 rounded-full bg-panel" />
+      <div className="h-20 rounded-2xl bg-panel" />
     </div>
   );
 }
@@ -27,34 +28,29 @@ export function App() {
   const { theme } = useTbhContext();
 
   return (
-    <div className={`app flex h-full flex-col theme-${theme}`}>
-      <header>
-        <AppTabBar tab={tab} onTabChange={setTab} />
+    <div className={`app theme-${theme} flex h-full`}>
+      <AppSidebar tab={tab} onTabChange={setTab} />
+
+      <div className="flex min-w-0 flex-1 flex-col">
         <SaveStatusBar />
-      </header>
-      <main className="min-h-0 flex-1 overflow-auto p-5">
-        <ErrorBoundary title={`${tab} tab crashed`}>
-          <Suspense fallback={<TabFallback />}>
-            {tab === "live" && <Live />}
-            {tab === "inventory" && <Inventory onOpenChests={() => setTab("chests")} />}
-            {tab === "chests" && <Chests />}
-            {tab === "pets" && <Pets />}
-            {tab === "market" && <Market />}
-            {tab === "offers" && <Offers />}
-            {tab === "settings" && <Settings />}
-            {tab === "about" && <About />}
-          </Suspense>
-        </ErrorBoundary>
-      </main>
-      <footer className="app-footer">
-        <span>© {new Date().getFullYear()} UNBROKEN — </span>
-        <a href="https://www.unbk.com.br" target="_blank" rel="noopener noreferrer">
-          unbk.com.br
-        </a>
-        <span style={{ marginLeft: "8px", color: "var(--muted)", fontSize: "11px" }}>
-          — v{version}
-        </span>
-      </footer>
+
+        <main className="app-main min-h-0 flex-1 overflow-auto">
+          <div className="app-content-shell">
+            <ErrorBoundary title={`${tab} tab crashed`}>
+              <Suspense fallback={<TabFallback />}>
+                {tab === "live" && <Live />}
+                {tab === "inventory" && <Inventory onOpenChests={() => setTab("chests")} />}
+                {tab === "chests" && <Chests />}
+                {tab === "pets" && <Pets />}
+                {tab === "market" && <Market />}
+                {tab === "offers" && <Offers />}
+                {tab === "settings" && <Settings />}
+                {tab === "about" && <About />}
+              </Suspense>
+            </ErrorBoundary>
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

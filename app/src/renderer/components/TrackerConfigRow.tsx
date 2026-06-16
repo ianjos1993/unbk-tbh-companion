@@ -5,6 +5,7 @@ import { Field } from "./ui/Field";
 import { LinkButton } from "./ui/LinkButton";
 import { NumberField } from "./ui/NumberInput";
 import { cn } from "../lib/cn";
+import { useTbhContext } from "../context/tbhContext";
 
 export function TrackerConfigRow({
   entry,
@@ -16,6 +17,7 @@ export function TrackerConfigRow({
   notificationsEnabled?: boolean;
 }) {
   const minutes = Math.round(entry.cooldownSeconds / 60);
+  const { language } = useTbhContext();
 
   return (
     <article
@@ -27,14 +29,14 @@ export function TrackerConfigRow({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="m-0 text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
-            Stage boss chest
+            {language === "pt-BR" ? "Baú de chefe de fase" : "Stage boss chest"}
           </p>
           <p className="m-0 mt-0.5 text-2xl font-semibold tabular-nums leading-none tracking-tight">
             Lv{entry.level ?? "?"}
           </p>
         </div>
         <NumberField
-          label="Cooldown (min)"
+          label={language === "pt-BR" ? "Cooldown (min)" : "Cooldown (min)"}
           labelAlign="end"
           footerAlign="end"
           density="compact"
@@ -67,7 +69,9 @@ export function TrackerConfigRow({
               )}
               onClick={() => void window.tbh.clearBoxTrackerCooldown(entry.boxId)}
             >
-              Reset to {formatCooldownMinutes(defaultCooldownSeconds)}
+              {language === "pt-BR"
+                ? `Restaurar para ${formatCooldownMinutes(defaultCooldownSeconds)}`
+                : `Reset to ${formatCooldownMinutes(defaultCooldownSeconds)}`}
             </LinkButton>
           }
         />
@@ -76,9 +80,15 @@ export function TrackerConfigRow({
       <TrackerFarmStageSelect entry={entry} />
 
       <Field
-        label="Notify when ready"
+        label={language === "pt-BR" ? "Notificar quando pronto" : "Notify when ready"}
         checkbox
-        hint={!notificationsEnabled ? "Enable notification sounds in Settings." : undefined}
+        hint={
+          !notificationsEnabled
+            ? language === "pt-BR"
+              ? "Ative os sons de notificação nas Configurações."
+              : "Enable notification sounds in Settings."
+            : undefined
+        }
       >
         <input
           type="checkbox"

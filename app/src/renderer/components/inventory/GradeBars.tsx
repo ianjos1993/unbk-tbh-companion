@@ -3,7 +3,10 @@ import { gradeLabel } from "../../../core/labels";
 import type { InventoryComposition } from "../../../../shared/types";
 import { gradeColor } from "./gradeColor";
 
+import { useTbhContext } from "../../context/tbhContext";
+
 export function GradeBars({ composition }: { composition: InventoryComposition }) {
+  const { language } = useTbhContext();
   return (
     <div className="flex flex-wrap gap-x-4 gap-y-2">
       {GRADE_ORDER.filter((g) => composition.byGrade[g]).map((g) => (
@@ -16,7 +19,7 @@ export function GradeBars({ composition }: { composition: InventoryComposition }
             className="inline-block size-[9px] shrink-0 rounded-full"
             style={{ background: gradeColor(g) }}
           />
-          <span style={{ color: gradeColor(g) }}>{gradeLabel(g)}</span>
+          <span style={{ color: gradeColor(g) }}>{gradeLabel(g, language)}</span>
           <span className="text-muted">{composition.byGrade[g]}</span>
         </div>
       ))}

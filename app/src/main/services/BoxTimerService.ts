@@ -44,6 +44,9 @@ interface PersistedFile {
   clearCounts?: Array<[number, number]>;
   lastFarmTimes?: Array<[number, number]>;
   lastClearCounts?: Array<[number, number]>;
+  sessionStartTimeMs?: number;
+  sessionAccumulatedActiveTimeMs?: number;
+  sessionActiveStartTimeMs?: number | null;
 }
 
 export class BoxTimerService {
@@ -85,6 +88,11 @@ export class BoxTimerService {
   private lastFarmTimes = new Map<number, number>();
   private lastClearCounts = new Map<number, number>();
   private prevStageWave = 0;
+
+  // Session time properties
+  private sessionStartTimeMs = Date.now();
+  private sessionAccumulatedActiveTimeMs = 0;
+  private sessionActiveStartTimeMs: number | null = Date.now();
 
   constructor() {
     this.routeBoxIds = [...this.routeById.keys()].sort(
@@ -141,6 +149,13 @@ export class BoxTimerService {
 
   markDropped(boxId: number, _isManual = true, quantity = 1): BoxTimerState {
     const now = Date.now();
+    const lastDropped = this.lastDroppedTimes.get(boxId);
+    if (lastDropped !== undefined && now - lastDropped < 15000) {
+      log.info(
+        `Ignoring duplicate drop for boxId ${boxId} (last dropped ${now - lastDropped}ms ago)`,
+      );
+      return this.buildState();
+    }
     this.lastDroppedTimes.set(boxId, now);
 
     const isTracked = this.routeById.has(boxId);
@@ -325,11 +340,25 @@ export class BoxTimerService {
     this.sessionStageBoss = 0;
     this.sessionActBoss = 0;
     this.lastDroppedTimes.clear();
+    this.sessionStartTimeMs = Date.now();
+    this.sessionAccumulatedActiveTimeMs = 0;
+    this.sessionActiveStartTimeMs = this.sessionDropsPaused ? null : Date.now();
     return this.commitState();
   }
 
   setSessionDropsPaused(paused: boolean): BoxTimerState {
-    this.sessionDropsPaused = paused;
+    if (this.sessionDropsPaused !== paused) {
+      const now = Date.now();
+      if (paused) {
+        if (this.sessionActiveStartTimeMs !== null) {
+          this.sessionAccumulatedActiveTimeMs += now - this.sessionActiveStartTimeMs;
+          this.sessionActiveStartTimeMs = null;
+        }
+      } else {
+        this.sessionActiveStartTimeMs = now;
+      }
+      this.sessionDropsPaused = paused;
+    }
     return this.commitState();
   }
 
@@ -362,6 +391,9 @@ export class BoxTimerService {
     this.lastFarmTimes.clear();
     this.lastClearCounts.clear();
     this.lastDroppedTimes.clear();
+    this.sessionStartTimeMs = Date.now();
+    this.sessionAccumulatedActiveTimeMs = 0;
+    this.sessionActiveStartTimeMs = Date.now();
     for (const id of this.defaultEnabledIds()) this.enabledBoxIds.add(id);
     return this.commitState();
   }
@@ -641,6 +673,10 @@ export class BoxTimerService {
         stageBoss: this.sessionStageBoss,
         actBoss: this.sessionActBoss,
         paused: this.sessionDropsPaused,
+        startTimeMs: this.sessionStartTimeMs,
+        activeTimeMs:
+          this.sessionAccumulatedActiveTimeMs +
+          (this.sessionActiveStartTimeMs !== null ? Date.now() - this.sessionActiveStartTimeMs : 0),
       },
     };
   }
@@ -720,6 +756,9 @@ export class BoxTimerService {
       for (const [boxId, val] of lastClearCountsRaw) {
         this.lastClearCounts.set(boxId, val);
       }
+      this.sessionStartTimeMs = raw.sessionStartTimeMs ?? Date.now();
+      this.sessionAccumulatedActiveTimeMs = raw.sessionAccumulatedActiveTimeMs ?? 0;
+      this.sessionActiveStartTimeMs = this.sessionDropsPaused ? null : Date.now();
     } catch {
       for (const id of this.defaultEnabledIds()) this.enabledBoxIds.add(id);
     }
@@ -755,6 +794,9 @@ export class BoxTimerService {
           clearCounts: [...this.clearCounts.entries()],
           lastFarmTimes: [...this.lastFarmTimes.entries()],
           lastClearCounts: [...this.lastClearCounts.entries()],
+          sessionStartTimeMs: this.sessionStartTimeMs,
+          sessionAccumulatedActiveTimeMs: this.sessionAccumulatedActiveTimeMs,
+          sessionActiveStartTimeMs: this.sessionActiveStartTimeMs,
         },
         null,
         2,

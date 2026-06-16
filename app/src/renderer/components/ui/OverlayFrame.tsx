@@ -6,7 +6,7 @@ export function OverlayFrame({ children, className }: { children: ReactNode; cla
   return (
     <div
       className={cn(
-        "overlay box-border flex h-full min-h-0 w-full flex-col gap-1 overflow-hidden border border-border bg-bg px-2.5 py-1.5",
+        "overlay box-border flex h-full min-h-0 w-full flex-col gap-1 overflow-hidden border border-border/60 bg-bg/95 px-2.5 py-1.5 shadow-[var(--shadow-elevated)] backdrop-blur-md",
         className,
       )}
     >

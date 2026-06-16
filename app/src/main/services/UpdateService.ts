@@ -12,6 +12,7 @@ import { broadcast } from "./broadcast";
 const updateLog = createLogger("updater");
 
 const BACKGROUND_CHECK_DELAY_MS = 30_000;
+const BACKGROUND_CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000; // 4 hours
 
 function readAppVersion(): string {
   try {
@@ -29,7 +30,7 @@ function formatCurrentVersion(): string {
   return app.isPackaged ? base : `${base}-dev`;
 }
 
-function friendlyUpdateError(err: unknown): string {
+function friendlyUpdateError(err: unknown, lang: "en" | "pt-BR" = "en"): string {
   const message =
     err instanceof Error ? err.message : typeof err === "string" ? err : "Update check failed.";
   const lower = message.toLowerCase();
@@ -42,13 +43,19 @@ function friendlyUpdateError(err: unknown): string {
     lower.includes("offline") ||
     lower.includes("getaddrinfo")
   ) {
-    return "Could not reach GitHub. Check your internet connection and try again.";
+    return lang === "pt-BR"
+      ? "Não foi possível conectar ao GitHub. Verifique sua conexão e tente novamente."
+      : "Could not reach GitHub. Check your internet connection and try again.";
   }
   if (lower.includes("403") || lower.includes("rate limit") || lower.includes("429")) {
-    return "GitHub rate limit reached. Wait a few minutes and try again.";
+    return lang === "pt-BR"
+      ? "Limite de requisições do GitHub atingido. Aguarde alguns minutos e tente novamente."
+      : "GitHub rate limit reached. Wait a few minutes and try again.";
   }
   if (lower.includes("404") || lower.includes("no published versions")) {
-    return "No release found for this app yet.";
+    return lang === "pt-BR"
+      ? "Nenhuma versão encontrada para este aplicativo ainda."
+      : "No release found for this app yet.";
   }
   return message;
 }
@@ -88,6 +95,15 @@ export class UpdateService {
 
   getStatus(): UpdateStatus {
     return { ...this.status };
+  }
+
+  private scheduleNextCheck(delayMs: number): void {
+    if (this.backgroundTimer) {
+      clearTimeout(this.backgroundTimer);
+    }
+    this.backgroundTimer = setTimeout(() => {
+      void this.checkForUpdates();
+    }, delayMs);
   }
 
   start(): void {
@@ -158,7 +174,7 @@ export class UpdateService {
     autoUpdater.on("error", (err) => {
       this.checkInFlight = false;
       this.downloadInFlight = false;
-      const error = friendlyUpdateError(err);
+      const error = friendlyUpdateError(err, this.getConfig().language);
       updateLog.warn(`Update error: ${error}`);
       this.setStatus({
         phase: "error",
@@ -168,10 +184,7 @@ export class UpdateService {
     });
 
     this.setStatus(this.baseStatus("idle"));
-
-    this.backgroundTimer = setTimeout(() => {
-      void this.checkForUpdates();
-    }, BACKGROUND_CHECK_DELAY_MS);
+    this.scheduleNextCheck(BACKGROUND_CHECK_DELAY_MS);
   }
 
   async checkForUpdates(): Promise<UpdateStatus> {
@@ -185,11 +198,15 @@ export class UpdateService {
       return this.getStatus();
     }
 
+    if (this.started) {
+      this.scheduleNextCheck(BACKGROUND_CHECK_INTERVAL_MS);
+    }
+
     this.checkInFlight = true;
     try {
       await autoUpdater.checkForUpdates();
     } catch (err) {
-      const error = friendlyUpdateError(err);
+      const error = friendlyUpdateError(err, this.getConfig().language);
       updateLog.warn(`Update check failed: ${error}`);
       return this.setStatus({
         phase: "error",
@@ -216,7 +233,7 @@ export class UpdateService {
       await autoUpdater.downloadUpdate();
     } catch (err) {
       this.downloadInFlight = false;
-      const error = friendlyUpdateError(err);
+      const error = friendlyUpdateError(err, this.getConfig().language);
       updateLog.warn(`Update download failed: ${error}`);
       return this.setStatus({
         phase: "error",

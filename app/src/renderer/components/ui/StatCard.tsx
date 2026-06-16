@@ -14,16 +14,23 @@ export function StatCard({
   className?: string;
 }) {
   return (
-    <Card padding="compact" className={cn("flex flex-col gap-1 bg-panel", className)}>
+    <Card
+      padding="compact"
+      className={cn("app-stat-card flex flex-col gap-1 border-border/50 bg-panel/60", className)}
+    >
       {valueFirst ? (
         <>
-          <div className="text-lg font-semibold">{value}</div>
-          <div className="text-[11px] uppercase tracking-wide text-muted">{label}</div>
+          <div className="font-mono text-xl font-bold tracking-tight text-fg">{value}</div>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
+            {label}
+          </div>
         </>
       ) : (
         <>
-          <span className="text-[11px] uppercase tracking-wide text-muted">{label}</span>
-          <span className="text-lg font-semibold">{value}</span>
+          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
+            {label}
+          </span>
+          <span className="font-mono text-xl font-bold tracking-tight text-fg">{value}</span>
         </>
       )}
     </Card>

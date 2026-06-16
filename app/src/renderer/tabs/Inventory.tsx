@@ -15,8 +15,11 @@ import { InventoryFilters } from "../components/inventory/InventoryFilters";
 import { InventoryTable } from "../components/inventory/InventoryTable";
 import { TabHeader } from "../components/ui/TabHeader";
 import { TabPage } from "../components/ui/TabPage";
+import { useTbhContext } from "../context/tbhContext";
+import { t } from "../../core/i18n";
 
 export function Inventory({ onOpenChests }: { onOpenChests?: () => void }) {
+  const { language } = useTbhContext();
   const inv = useInventory();
   const [query, setQuery] = useState("");
   const [tradableOnly, setTradableOnly] = useState(false);
@@ -70,10 +73,8 @@ export function Inventory({ onOpenChests }: { onOpenChests?: () => void }) {
   if (!inv) {
     return (
       <div className="flex flex-col gap-1.5">
-        <h1 className="m-0 text-lg font-semibold">Inventory</h1>
-        <p className="m-0 text-muted">
-          Waiting for the save file... open the game so it writes a save.
-        </p>
+        <h1 className="m-0 text-lg font-semibold">{t(language, "inventoryTitle")}</h1>
+        <p className="m-0 text-muted">{t(language, "inventoryWaitingSave")}</p>
       </div>
     );
   }
@@ -100,7 +101,7 @@ export function Inventory({ onOpenChests }: { onOpenChests?: () => void }) {
 
   return (
     <TabPage>
-      <TabHeader title="Inventory" />
+      <TabHeader title={t(language, "inventoryTitle")} />
 
       <InventorySummary
         inv={inv}

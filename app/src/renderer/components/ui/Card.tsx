@@ -18,7 +18,11 @@ export function Card({
 }: HTMLAttributes<HTMLElement> & { as?: CardElement; padding?: Padding }) {
   return (
     <Tag
-      className={cn("rounded-lg border border-border bg-card", paddingClasses[padding], className)}
+      className={cn(
+        "app-card rounded-2xl border border-border/60 bg-card/90 shadow-[var(--shadow-card)] backdrop-blur-sm",
+        paddingClasses[padding],
+        className,
+      )}
       {...props}
     />
   );
